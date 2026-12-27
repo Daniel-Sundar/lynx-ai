@@ -1,0 +1,115 @@
+{
+  "model_name": "anomaly_detector",
+  "display_name": "Isolation Forest Behavioral Anomaly Detector",
+  "model_version": "1.0.0",
+  "status": "trained",
+  "dataset_source": "Synthetic generator inside app/ai/anomaly_detector/train.py",
+  "dataset_name": "Synthetic Authorized Activity Baseline (LYNX AI)",
+  "dataset_license": "MIT / Project-generated synthetic data (no real user logs)",
+  "is_synthetic_benchmark": true,
+  "raw_rows": 5000,
+  "clean_rows_used": 4000,
+  "class_distribution": {
+    "train_normal_baseline": 4000,
+    "test_normal_0": 800,
+    "test_synthetic_anomaly_1": 200
+  },
+  "preprocessing": "Circular sin/cos encoding for hour_of_day, off-hours distance from 13:00 midpoint, and StandardScaler fitted strictly on normal baseline training events.",
+  "training_configuration": {
+    "n_estimators": 250,
+    "max_samples": "auto",
+    "contamination": 0.03,
+    "random_state": 42
+  },
+  "splits": {
+    "train_baseline": 4000,
+    "val_synthetic": 720,
+    "test_synthetic": 1000
+  },
+  "validation_metrics": {
+    "accuracy": 0.975,
+    "precision": 0.869565,
+    "recall": 1.0,
+    "f1": 0.930233,
+    "roc_auc": 1.0,
+    "confusion_matrix": [
+      [
+        582,
+        18
+      ],
+      [
+        0,
+        120
+      ]
+    ]
+  },
+  "test_metrics": {
+    "accuracy": 0.967,
+    "precision": 0.858369,
+    "recall": 1.0,
+    "f1": 0.923788,
+    "roc_auc": 1.0,
+    "confusion_matrix": [
+      [
+        767,
+        33
+      ],
+      [
+        0,
+        200
+      ]
+    ]
+  },
+  "baseline_stats": {
+    "failed_login_count": {
+      "mean": 0.3335,
+      "std": 0.5743,
+      "p95": 1.0,
+      "p99": 2.0
+    },
+    "hour_of_day": {
+      "mean": 12.9505,
+      "std": 2.6886,
+      "p95": 17.35,
+      "p99": 19.44
+    },
+    "session_duration_minutes": {
+      "mean": 36.9445,
+      "std": 19.6213,
+      "p95": 77.202,
+      "p99": 107.6513
+    },
+    "access_frequency_per_hour": {
+      "mean": 14.2077,
+      "std": 7.549,
+      "p95": 28.952,
+      "p99": 36.5803
+    },
+    "unique_resources_accessed": {
+      "mean": 5.505,
+      "std": 2.147,
+      "p95": 9.0,
+      "p99": 11.0
+    },
+    "bytes_transferred_mb": {
+      "mean": 5.4886,
+      "std": 4.7392,
+      "p95": 14.5205,
+      "p99": 24.0321
+    }
+  },
+  "artifact_path": "C:\\Users\\jeffr\\OneDrive\\Desktop\\lynx ai cyber threat\\backend\\app\\ai\\anomaly_detector\\model\\anomaly_detector.joblib",
+  "confusion_matrix_plot": "C:\\Users\\jeffr\\OneDrive\\Desktop\\lynx ai cyber threat\\backend\\reports\\anomaly_detector_confusion_matrix.png",
+  "hardware": {
+    "platform": "Windows-11-10.0.26300-SP0",
+    "device": "CPU (scikit-learn IsolationForest)"
+  },
+  "training_duration_seconds": 0.79,
+  "known_limitations": [
+    "Evaluation metrics are measured against SYNTHETIC labeled anomaly scenarios, not real enterprise breach telemetry.",
+    "In production, re-train on authorized organization-specific baseline logs.",
+    "An anomaly represents a statistical deviation from baseline, NOT proof of a cyberattack."
+  ],
+  "reproduce_command": "python -m app.ai.anomaly_detector.train",
+  "trained_at": "2026-12-26T17:39:22.601167+00:00"
+}

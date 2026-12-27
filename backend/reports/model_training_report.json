@@ -1,0 +1,425 @@
+{
+  "generated_at": "2026-12-26T18:03:54.023953+00:00",
+  "hardware": {
+    "python": "3.14.7",
+    "platform": "Windows-11-10.0.26300-SP0",
+    "cuda_available": true,
+    "gpu_name": "NVIDIA GeForce RTX 3050 6GB Laptop GPU",
+    "torch_version": "2.14.1+cu126",
+    "gpu_vram_mb": 6143.5
+  },
+  "models": {
+    "url_detector": {
+      "model_name": "url_detector",
+      "display_name": "XGBoost Phishing URL Detector",
+      "model_version": "1.1.0-debiased",
+      "status": "trained",
+      "dataset_source": "https://archive.ics.uci.edu/static/public/967/phiusiil+phishing+url+dataset.zip",
+      "dataset_name": "UCI PhiUSIIL Phishing URL Dataset (ID 967)",
+      "dataset_license": "CC BY 4.0 (UCI Machine Learning Repository \u2014 PhiUSIIL Phishing URL Dataset, ID 967)",
+      "raw_rows": 235795,
+      "missing_values_dropped": 0,
+      "duplicates_removed": 425,
+      "clean_rows_used": 235370,
+      "unique_hosts": 220086,
+      "class_distribution": {
+        "legitimate_0": 134850,
+        "phishing_1": 100520
+      },
+      "label_mapping_note": "Verified PhiUSIIL raw label mapping: raw 1=legitimate (HTTPS=1.000), raw 0=phishing (HTTPS=0.486). Inverted to LYNX standard: 1=phishing, 0=legitimate.",
+      "preprocessing": "Dropped all HTML/DOM/webpage-derived columns and URLSimilarityIndex to eliminate data leakage. Audited UCI PhiUSIIL collection bias (legitimate rows: 100% https://www., 0% path slashes) and switched to 22 debiased www-stripped canonical host lexical features for realistic out-of-distribution generalization.",
+      "excluded_columns_count": 54,
+      "training_configuration": {
+        "n_estimators": 450,
+        "max_depth": 8,
+        "learning_rate": 0.05,
+        "subsample": 0.85,
+        "colsample_bytree": 0.8,
+        "best_iteration": 442,
+        "tree_method": "hist",
+        "eval_metric": "logloss",
+        "random_state": 42
+      },
+      "splits": {
+        "train": 164759,
+        "val": 35305,
+        "test": 35306
+      },
+      "validation_metrics": {
+        "accuracy": 0.848039,
+        "precision": 0.922121,
+        "recall": 0.703608,
+        "f1": 0.798179,
+        "roc_auc": 0.874433,
+        "confusion_matrix": [
+          [
+            19331,
+            896
+          ],
+          [
+            4469,
+            10609
+          ]
+        ]
+      },
+      "test_metrics": {
+        "accuracy": 0.847788,
+        "precision": 0.92539,
+        "recall": 0.700027,
+        "f1": 0.797085,
+        "roc_auc": 0.87541,
+        "confusion_matrix": [
+          [
+            19377,
+            851
+          ],
+          [
+            4523,
+            10555
+          ]
+        ]
+      },
+      "ablation_without_is_https": {
+        "note": "Primary model uses debiased www-stripped canonical host features (removing is_https, has_www_prefix, slash_count, and path_length) after auditing PhiUSIIL collection bias (legit: 100% https://www., 0% path slashes). Earlier un-debiased run scored 0.9980 F1 on PhiUSIIL test but falsely flagged https://docs.python.org/... as 99.99% phishing.",
+        "undebiased_phiusiil_f1_reference": 0.99804,
+        "undebiased_ood_issue": "Memorized https://www. + zero path slash artifact"
+      },
+      "dataset_https_audit": {
+        "legitimate_https_ratio": 1.0,
+        "phishing_https_ratio": 0.4863,
+        "legitimate_www_ratio": 1.0,
+        "phishing_www_ratio": 0.4152,
+        "legitimate_path_slash_ratio": 0.0,
+        "phishing_path_slash_ratio": 0.597
+      },
+      "top_features": [
+        {
+          "feature": "dot_count",
+          "importance": 0.55993
+        },
+        {
+          "feature": "is_suspicious_tld",
+          "importance": 0.136018
+        },
+        {
+          "feature": "digit_count_domain",
+          "importance": 0.075156
+        },
+        {
+          "feature": "is_shortener",
+          "importance": 0.041336
+        },
+        {
+          "feature": "subdomain_count",
+          "importance": 0.036319
+        },
+        {
+          "feature": "tld_length",
+          "importance": 0.02824
+        },
+        {
+          "feature": "domain_length",
+          "importance": 0.020703
+        },
+        {
+          "feature": "digit_ratio_domain",
+          "importance": 0.018731
+        },
+        {
+          "feature": "suspicious_keyword_count",
+          "importance": 0.0143
+        },
+        {
+          "feature": "max_consecutive_digits",
+          "importance": 0.013265
+        },
+        {
+          "feature": "is_common_tld",
+          "importance": 0.010955
+        },
+        {
+          "feature": "hyphen_count_domain",
+          "importance": 0.007789
+        },
+        {
+          "feature": "char_continuation_rate",
+          "importance": 0.007566
+        },
+        {
+          "feature": "avg_subdomain_length",
+          "importance": 0.006834
+        },
+        {
+          "feature": "max_consecutive_hyphens",
+          "importance": 0.00567
+        }
+      ],
+      "artifact_path": "C:\\Users\\jeffr\\OneDrive\\Desktop\\lynx ai cyber threat\\backend\\app\\ai\\url_detector\\model\\url_detector.joblib",
+      "feature_schema_path": "C:\\Users\\jeffr\\OneDrive\\Desktop\\lynx ai cyber threat\\backend\\app\\ai\\url_detector\\feature_schema.json",
+      "confusion_matrix_plot": "C:\\Users\\jeffr\\OneDrive\\Desktop\\lynx ai cyber threat\\backend\\reports\\url_detector_confusion_matrix.png",
+      "hardware": {
+        "platform": "Windows-11-10.0.26300-SP0",
+        "device": "CPU (XGBoost hist, all cores)"
+      },
+      "training_duration_seconds": 20.55,
+      "known_limitations": [
+        "UCI PhiUSIIL collection-bias audit: legitimate rows are 100.0% HTTPS, 100.0% www., and 0.0% contain path slashes. Removing those shortcut features lowers synthetic in-dataset F1 from 0.9980 to ~0.79 while dramatically improving real-world URL generalization.",
+        "Canonical host-only classification ignores malicious query/path lures on legitimate hosting platforms; combine with analyst lexical evidence and threat intelligence.",
+        "Raw XGBoost probability outputs are uncalibrated model scores, not guaranteed real-world likelihoods."
+      ],
+      "reproduce_command": "python -m app.ai.url_detector.train",
+      "trained_at": "2026-12-26T18:03:35.297858+00:00",
+      "model_loaded": true,
+      "inference_verified": true,
+      "smoke_tests": [
+        {
+          "url": "https://github.com/fastapi/fastapi",
+          "prediction": "legitimate",
+          "risk_score": 19.79
+        },
+        {
+          "url": "https://www.wikipedia.org/wiki/Cybersecurity",
+          "prediction": "legitimate",
+          "risk_score": 19.13
+        },
+        {
+          "url": "http://198.51.100.42/secure-login/verify-account.php",
+          "prediction": "phishing",
+          "risk_score": 99.97
+        },
+        {
+          "url": "http://paypal-verify-account.top/login",
+          "prediction": "phishing",
+          "risk_score": 99.89
+        }
+      ]
+    },
+    "email_detector": {
+      "model_name": "email_detector",
+      "display_name": "DistilBERT Phishing Email Detector",
+      "model_version": "1.0.0",
+      "status": "trained",
+      "base_model": "distilbert-base-uncased",
+      "dataset_source": "https://huggingface.co/datasets/drorrabin/phishing_emails-data",
+      "dataset_name": "drorrabin/phishing_emails-data",
+      "dataset_license": "See Hugging Face dataset card (drorrabin/phishing_emails-data)",
+      "raw_rows": 30651,
+      "duplicates_removed": 0,
+      "clean_rows_used": 16000,
+      "class_distribution": {
+        "legitimate_0": 8792,
+        "phishing_1": 7208
+      },
+      "label_mapping_note": "String labels mapped: {'phishing email': 1, 'safe email': 0}",
+      "preprocessing": "HTML entity unescaping, tag stripping, verbose routing-header removal, whitespace normalization, and SHA-256 normalized text deduplication prior to stratified splitting.",
+      "training_configuration": {
+        "epochs": 2,
+        "batch_size": 16,
+        "gradient_accumulation_steps": 2,
+        "effective_batch_size": 32,
+        "learning_rate": 2e-05,
+        "max_length": 256,
+        "fp16": true,
+        "random_state": 42
+      },
+      "splits": {
+        "train": 11200,
+        "val": 2400,
+        "test": 2400
+      },
+      "validation_metrics": {
+        "accuracy": 0.998333,
+        "precision": 0.99815,
+        "recall": 0.99815,
+        "f1": 0.99815,
+        "roc_auc": 0.999908,
+        "confusion_matrix": [
+          [
+            1317,
+            2
+          ],
+          [
+            2,
+            1079
+          ]
+        ]
+      },
+      "test_metrics": {
+        "accuracy": 0.997917,
+        "precision": 0.997227,
+        "recall": 0.99815,
+        "f1": 0.997688,
+        "roc_auc": 0.999977,
+        "confusion_matrix": [
+          [
+            1316,
+            3
+          ],
+          [
+            2,
+            1079
+          ]
+        ]
+      },
+      "artifact_path": "C:\\Users\\jeffr\\OneDrive\\Desktop\\lynx ai cyber threat\\backend\\app\\ai\\email_detector\\model",
+      "confusion_matrix_plot": "C:\\Users\\jeffr\\OneDrive\\Desktop\\lynx ai cyber threat\\backend\\reports\\email_detector_confusion_matrix.png",
+      "hardware": {
+        "platform": "Windows-11-10.0.26300-SP0",
+        "device": "NVIDIA GeForce RTX 3050 6GB Laptop GPU",
+        "cuda": true
+      },
+      "training_duration_seconds": 301.31,
+      "known_limitations": [
+        "Urgent or security-related language in legitimate emails can trigger false positives; combine NLP scores with URL and sender signals.",
+        "Inputs longer than 256 tokens are truncated during classification.",
+        "Model probabilities are raw softmax outputs and not guaranteed calibrated across all organizational email corpora.",
+        "Stratified sample of 16,000 unique emails used for resource-aware fine-tuning."
+      ],
+      "reproduce_command": "python -m app.ai.email_detector.train",
+      "trained_at": "2026-12-26T17:57:46.913834+00:00",
+      "model_loaded": true,
+      "inference_verified": true,
+      "smoke_tests": [
+        {
+          "subject": "Quarterly planning sync",
+          "prediction": "legitimate",
+          "risk_score": 5.9
+        },
+        {
+          "subject": "URGENT: Verify your account now",
+          "prediction": "phishing",
+          "risk_score": 97.91
+        }
+      ]
+    },
+    "anomaly_detector": {
+      "model_name": "anomaly_detector",
+      "display_name": "Isolation Forest Behavioral Anomaly Detector",
+      "model_version": "1.0.0",
+      "status": "trained",
+      "dataset_source": "Synthetic generator inside app/ai/anomaly_detector/train.py",
+      "dataset_name": "Synthetic Authorized Activity Baseline (LYNX AI)",
+      "dataset_license": "MIT / Project-generated synthetic data (no real user logs)",
+      "is_synthetic_benchmark": true,
+      "raw_rows": 5000,
+      "clean_rows_used": 4000,
+      "class_distribution": {
+        "train_normal_baseline": 4000,
+        "test_normal_0": 800,
+        "test_synthetic_anomaly_1": 200
+      },
+      "preprocessing": "Circular sin/cos encoding for hour_of_day, off-hours distance from 13:00 midpoint, and StandardScaler fitted strictly on normal baseline training events.",
+      "training_configuration": {
+        "n_estimators": 250,
+        "max_samples": "auto",
+        "contamination": 0.03,
+        "random_state": 42
+      },
+      "splits": {
+        "train_baseline": 4000,
+        "val_synthetic": 720,
+        "test_synthetic": 1000
+      },
+      "validation_metrics": {
+        "accuracy": 0.975,
+        "precision": 0.869565,
+        "recall": 1.0,
+        "f1": 0.930233,
+        "roc_auc": 1.0,
+        "confusion_matrix": [
+          [
+            582,
+            18
+          ],
+          [
+            0,
+            120
+          ]
+        ]
+      },
+      "test_metrics": {
+        "accuracy": 0.967,
+        "precision": 0.858369,
+        "recall": 1.0,
+        "f1": 0.923788,
+        "roc_auc": 1.0,
+        "confusion_matrix": [
+          [
+            767,
+            33
+          ],
+          [
+            0,
+            200
+          ]
+        ]
+      },
+      "baseline_stats": {
+        "failed_login_count": {
+          "mean": 0.3335,
+          "std": 0.5743,
+          "p95": 1.0,
+          "p99": 2.0
+        },
+        "hour_of_day": {
+          "mean": 12.9505,
+          "std": 2.6886,
+          "p95": 17.35,
+          "p99": 19.44
+        },
+        "session_duration_minutes": {
+          "mean": 36.9445,
+          "std": 19.6213,
+          "p95": 77.202,
+          "p99": 107.6513
+        },
+        "access_frequency_per_hour": {
+          "mean": 14.2077,
+          "std": 7.549,
+          "p95": 28.952,
+          "p99": 36.5803
+        },
+        "unique_resources_accessed": {
+          "mean": 5.505,
+          "std": 2.147,
+          "p95": 9.0,
+          "p99": 11.0
+        },
+        "bytes_transferred_mb": {
+          "mean": 5.4886,
+          "std": 4.7392,
+          "p95": 14.5205,
+          "p99": 24.0321
+        }
+      },
+      "artifact_path": "C:\\Users\\jeffr\\OneDrive\\Desktop\\lynx ai cyber threat\\backend\\app\\ai\\anomaly_detector\\model\\anomaly_detector.joblib",
+      "confusion_matrix_plot": "C:\\Users\\jeffr\\OneDrive\\Desktop\\lynx ai cyber threat\\backend\\reports\\anomaly_detector_confusion_matrix.png",
+      "hardware": {
+        "platform": "Windows-11-10.0.26300-SP0",
+        "device": "CPU (scikit-learn IsolationForest)"
+      },
+      "training_duration_seconds": 0.79,
+      "known_limitations": [
+        "Evaluation metrics are measured against SYNTHETIC labeled anomaly scenarios, not real enterprise breach telemetry.",
+        "In production, re-train on authorized organization-specific baseline logs.",
+        "An anomaly represents a statistical deviation from baseline, NOT proof of a cyberattack."
+      ],
+      "reproduce_command": "python -m app.ai.anomaly_detector.train",
+      "trained_at": "2026-12-26T17:39:22.601167+00:00",
+      "model_loaded": true,
+      "inference_verified": true,
+      "smoke_tests": [
+        {
+          "sample": "normal_office",
+          "prediction": "normal",
+          "anomaly_score": 0.0
+        },
+        {
+          "sample": "auth_burst",
+          "prediction": "anomalous",
+          "anomaly_score": 81.62
+        }
+      ]
+    }
+  }
+}

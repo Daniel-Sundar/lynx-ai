@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" fill="none">
+  <defs>
+    <linearGradient id="lynxGrad" x1="8" y1="8" x2="56" y2="56" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#22D3EE" />
+      <stop offset="100%" stop-color="#8B5CF6" />
+    </linearGradient>
+  </defs>
+  <rect width="64" height="64" rx="14" fill="#080B14" />
+  <rect x="2" y="2" width="60" height="60" rx="12" stroke="url(#lynxGrad)" stroke-width="2" stroke-opacity="0.55" />
+  <!-- Geometric lynx head & ear tufts emblem -->
+  <path d="M16 14L23 24L32 20L41 24L48 14L50 32L32 51L14 32L16 14Z" stroke="url(#lynxGrad)" stroke-width="3" stroke-linejoin="round" fill="#111827" />
+  <!-- Sharp lynx eyes -->
+  <path d="M21 31L28 34L23 36L21 31Z" fill="#22D3EE" />
+  <path d="M43 31L36 34L41 36L43 31Z" fill="#22D3EE" />
+  <path d="M32 39L35 43H29L32 39Z" fill="#8B5CF6" />
+</svg>

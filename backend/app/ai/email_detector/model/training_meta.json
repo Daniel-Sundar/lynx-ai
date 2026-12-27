@@ -1,0 +1,29 @@
+{
+  "model_name": "email_detector",
+  "model_version": "1.0.0",
+  "base_model": "distilbert-base-uncased",
+  "dataset": "drorrabin/phishing_emails-data",
+  "label_mapping": {
+    "0": "legitimate",
+    "1": "phishing"
+  },
+  "max_length": 256,
+  "test_metrics": {
+    "accuracy": 0.997917,
+    "precision": 0.997227,
+    "recall": 0.99815,
+    "f1": 0.997688,
+    "roc_auc": 0.999977,
+    "confusion_matrix": [
+      [
+        1316,
+        3
+      ],
+      [
+        2,
+        1079
+      ]
+    ]
+  },
+  "trained_at": "2026-12-26T17:57:46.710779+00:00"
+}

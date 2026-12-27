@@ -1,0 +1,45 @@
+# Python & virtualenvs
+__pycache__/
+*.py[cod]
+*.egg-info/
+.venv/
+venv/
+.pytest_cache/
+.ruff_cache/
+
+# Environment & secrets
+.env
+backend/.env
+backend/.dev_secret
+*.pem
+*.key
+
+# Local databases & generated artifacts
+*.db
+*.db-shm
+*.db-wal
+backend/reports/generated/*
+!backend/reports/generated/.gitkeep
+backend/artifacts/*
+!backend/artifacts/.gitkeep
+
+# Datasets & large model weights (keep out of Git)
+backend/datasets/*
+!backend/datasets/.gitkeep
+backend/app/ai/url_detector/model/*.joblib
+backend/app/ai/anomaly_detector/model/*.joblib
+backend/app/ai/email_detector/model/*.safetensors
+backend/app/ai/email_detector/model/*.bin
+backend/app/ai/email_detector/model/pytorch_model*
+
+# Node / Frontend
+frontend/node_modules/
+frontend/dist/
+frontend/.vite/
+npm-debug.log*
+
+# IDE / OS
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db

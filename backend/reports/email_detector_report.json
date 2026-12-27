@@ -1,0 +1,84 @@
+{
+  "model_name": "email_detector",
+  "display_name": "DistilBERT Phishing Email Detector",
+  "model_version": "1.0.0",
+  "status": "trained",
+  "base_model": "distilbert-base-uncased",
+  "dataset_source": "https://huggingface.co/datasets/drorrabin/phishing_emails-data",
+  "dataset_name": "drorrabin/phishing_emails-data",
+  "dataset_license": "See Hugging Face dataset card (drorrabin/phishing_emails-data)",
+  "raw_rows": 30651,
+  "duplicates_removed": 0,
+  "clean_rows_used": 16000,
+  "class_distribution": {
+    "legitimate_0": 8792,
+    "phishing_1": 7208
+  },
+  "label_mapping_note": "String labels mapped: {'phishing email': 1, 'safe email': 0}",
+  "preprocessing": "HTML entity unescaping, tag stripping, verbose routing-header removal, whitespace normalization, and SHA-256 normalized text deduplication prior to stratified splitting.",
+  "training_configuration": {
+    "epochs": 2,
+    "batch_size": 16,
+    "gradient_accumulation_steps": 2,
+    "effective_batch_size": 32,
+    "learning_rate": 2e-05,
+    "max_length": 256,
+    "fp16": true,
+    "random_state": 42
+  },
+  "splits": {
+    "train": 11200,
+    "val": 2400,
+    "test": 2400
+  },
+  "validation_metrics": {
+    "accuracy": 0.998333,
+    "precision": 0.99815,
+    "recall": 0.99815,
+    "f1": 0.99815,
+    "roc_auc": 0.999908,
+    "confusion_matrix": [
+      [
+        1317,
+        2
+      ],
+      [
+        2,
+        1079
+      ]
+    ]
+  },
+  "test_metrics": {
+    "accuracy": 0.997917,
+    "precision": 0.997227,
+    "recall": 0.99815,
+    "f1": 0.997688,
+    "roc_auc": 0.999977,
+    "confusion_matrix": [
+      [
+        1316,
+        3
+      ],
+      [
+        2,
+        1079
+      ]
+    ]
+  },
+  "artifact_path": "C:\\Users\\jeffr\\OneDrive\\Desktop\\lynx ai cyber threat\\backend\\app\\ai\\email_detector\\model",
+  "confusion_matrix_plot": "C:\\Users\\jeffr\\OneDrive\\Desktop\\lynx ai cyber threat\\backend\\reports\\email_detector_confusion_matrix.png",
+  "hardware": {
+    "platform": "Windows-11-10.0.26300-SP0",
+    "device": "NVIDIA GeForce RTX 3050 6GB Laptop GPU",
+    "cuda": true
+  },
+  "training_duration_seconds": 301.31,
+  "known_limitations": [
+    "Urgent or security-related language in legitimate emails can trigger false positives; combine NLP scores with URL and sender signals.",
+    "Inputs longer than 256 tokens are truncated during classification.",
+    "Model probabilities are raw softmax outputs and not guaranteed calibrated across all organizational email corpora.",
+    "Stratified sample of 16,000 unique emails used for resource-aware fine-tuning."
+  ],
+  "reproduce_command": "python -m app.ai.email_detector.train",
+  "trained_at": "2026-12-26T17:57:46.913834+00:00"
+}

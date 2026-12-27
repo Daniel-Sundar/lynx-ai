@@ -1,0 +1,42 @@
+# Core Backend
+fastapi>=0.115.0
+uvicorn[standard]>=0.30.0
+pydantic>=2.9.0
+pydantic-settings>=2.5.0
+email-validator>=2.2.0
+SQLAlchemy>=2.0.35
+alembic>=1.13.0
+python-multipart>=0.0.12
+python-jose[cryptography]>=3.3.0
+argon2-cffi>=23.1.0
+python-dotenv>=1.0.1
+httpx>=0.27.0
+reportlab>=4.2.0
+cryptography>=43.0.0
+
+# Machine Learning & Data Science
+numpy>=1.26.0
+pandas>=2.2.0
+scikit-learn>=1.5.0
+xgboost>=2.1.0
+joblib>=1.4.0
+scipy>=1.14.0
+imbalanced-learn>=0.12.0
+matplotlib>=3.9.0
+seaborn>=0.13.0
+shap>=0.46.0
+tqdm>=4.66.0
+
+# NLP & Deep Learning (CPU-compatible default; install CUDA wheel separately if desired)
+torch>=2.4.0
+transformers>=4.44.0
+datasets>=3.0.0
+accelerate>=0.34.0
+evaluate>=0.4.3
+tokenizers>=0.20.0
+huggingface_hub>=0.25.0
+
+# Testing & Quality
+pytest>=8.3.0
+pytest-asyncio>=0.24.0
+ruff>=0.6.0
