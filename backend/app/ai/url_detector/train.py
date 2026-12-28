@@ -7,14 +7,17 @@ Command:
 from __future__ import annotations
 
 import argparse
+import hashlib
 import io
 import json
 import platform
+import re
 import time
 import zipfile
 from datetime import datetime, timezone
 from pathlib import Path
 from typing import Any
+from urllib.parse import urlsplit
 
 import httpx
 import joblib
@@ -31,11 +34,21 @@ from sklearn.metrics import (
 from sklearn.model_selection import train_test_split
 from xgboost import XGBClassifier
 
+from app.ai.url_detector import domains
+from app.ai.url_detector.domains import (
+    DATA_DIR,
+    RISKY_TLDS,
+    SHORTENERS,
+    is_shared_host,
+    registrable_domain,
+    split_host,
+)
 from app.ai.url_detector.features import (
     FEATURE_NAMES,
     extract_canonical_host_features,
     features_to_vector,
 )
+from app.ai.url_detector.policy import apply_url_policy
 
 BACKEND_ROOT = Path(__file__).resolve().parents[3]
 DATASET_DIR = BACKEND_ROOT / "datasets" / "url"
@@ -46,7 +59,11 @@ REPORTS_DIR = BACKEND_ROOT / "reports"
 PHIUSIIL_ZIP_URL = (
     "https://archive.ics.uci.edu/static/public/967/phiusiil+phishing+url+dataset.zip"
 )
-DATASET_LICENSE = "CC BY 4.0 (UCI Machine Learning Repository — PhiUSIIL Phishing URL Dataset, ID 967)"
+DATASET_LICENSE = (
+    "PhiUSIIL: CC BY 4.0 (UCI, ID 967). Malicious URLs: CC0. Phishing Site URLs: Open Database License."
+)
+# Below 1 the model must be surer before it calls a link phishing. Set on validation data to keep false alarms low.
+PHISHING_WEIGHT = 0.5
 
 
 def download_phiusiil_dataset(dataset_dir: Path = DATASET_DIR) -> Path:
@@ -73,6 +90,92 @@ def download_phiusiil_dataset(dataset_dir: Path = DATASET_DIR) -> Path:
 
     print(f"[url_detector] Extracted dataset to {out_csv}")
     return out_csv
+
+
+KAGGLE_DIR = BACKEND_ROOT / "datasets" / "kaggle"
+_HOSTNAME = re.compile(r"[a-z0-9.-]+\.[a-z0-9-]{2,}")
+
+
+def _host_of(url: object) -> str:
+    text = str(url).strip()
+    if not re.match(r"^[a-z][a-z0-9+.-]*://", text, re.I):
+        text = "http://" + text
+    try:
+        host = (urlsplit(text).hostname or "").lower().removeprefix("www.")
+    except ValueError:
+        return ""
+    return host if _HOSTNAME.fullmatch(host) else ""
+
+
+def load_kaggle_hosts(popular: list[str]) -> pd.DataFrame:
+    """Hosts from two Kaggle link collections, if their archives are in datasets/kaggle.
+
+    `sid321axn/malicious-urls-dataset` (phishing and malware against benign; defaced sites are left out because
+    their addresses are ordinary) and `taruntiwarihp/phishing-site-urls`. Hosts the lists disagree on are dropped,
+    and so are well-known websites listed as bad, where only one page was bad and not the site.
+    """
+    files = {
+        "sid321axn_malicious-urls-dataset.zip": ("malicious_phish.csv", "url", "type", {"benign": 0, "phishing": 1, "malware": 1}),
+        "taruntiwarihp_phishing-site-urls.zip": ("phishing_site_urls.csv", "URL", "Label", {"good": 0, "bad": 1}),
+    }
+    parts = []
+    for name, (member, url_col, label_col, labels) in files.items():
+        if not (KAGGLE_DIR / name).exists():
+            continue
+        with zipfile.ZipFile(KAGGLE_DIR / name) as zf, zf.open(member) as fh:
+            raw = pd.read_csv(fh)
+        parts.append(pd.DataFrame({"host": raw[url_col].map(_host_of), "target": raw[label_col].map(labels)}))
+    if not parts:
+        return pd.DataFrame(columns=["host", "target"])
+    both = pd.concat(parts).dropna()
+    mean = both[both["host"] != ""].groupby("host")["target"].mean()
+    out = mean[mean.isin([0, 1])].astype(int).reset_index()
+    known = {registrable_domain(h) for h in popular[:20_000]}
+    listed_wrongly = out["host"].map(lambda h: registrable_domain(h) in known and not is_shared_host(h)) & (out["target"] == 1)
+    return out[~listed_wrongly]
+
+
+UMBRELLA_ZIP_URL = "https://s3-us-west-1.amazonaws.com/umbrella-static/top-1m.csv.zip"
+_INFRA_LABEL = re.compile(r"\d{4,}|[0-9a-f]{8,}|--|cdn|edge|akamai|dns|^ns\d|telemetry|metrics|beacon")
+
+
+def load_popular_hosts(dataset_dir: Path = DATASET_DIR, limit: int = 100_000) -> list[str]:
+    """Popular real-world hostnames (Cisco Umbrella Top 1M), most popular first.
+
+    PhiUSIIL's legitimate class contains only `www.` home pages. These rows add ordinary
+    subdomains such as `docs.`, `mail.` and `accounts.`. Machine-generated names are skipped.
+    """
+    path = dataset_dir / "umbrella-top-1m.csv.zip"
+    if not path.exists():
+        dataset_dir.mkdir(parents=True, exist_ok=True)
+        with httpx.Client(timeout=120.0, follow_redirects=True) as client:
+            resp = client.get(UMBRELLA_ZIP_URL)
+            resp.raise_for_status()
+            path.write_bytes(resp.content)
+    hosts: list[str] = []
+    with zipfile.ZipFile(path) as zf, zf.open(zf.namelist()[0]) as fh:
+        for line in io.TextIOWrapper(fh, encoding="utf-8"):
+            host = line.strip().split(",", 1)[-1].lower()
+            if host.count(".") < 1 or host.count(".") > 3 or "_" in host or _INFRA_LABEL.search(host):
+                continue
+            hosts.append(host)
+            if len(hosts) >= limit:
+                break
+    return hosts
+
+
+def build_trusted_domains(popular: list[str], phishing_hosts: list[str], size: int = 5000) -> list[str]:
+    """Most popular registrable domains, minus any that also host phishing in the TRAINING split."""
+    abused = {registrable_domain(h) for h in phishing_hosts}
+    out: dict[str, None] = {}
+    for host in popular:
+        reg = registrable_domain(host)
+        if reg in abused or reg in SHORTENERS or is_shared_host(reg) or split_host(reg)[2].split(".")[-1] in RISKY_TLDS:
+            continue
+        out.setdefault(reg)
+        if len(out) >= size:
+            break
+    return sorted(out)
 
 
 def _detect_and_verify_labels(df: pd.DataFrame, url_col: str, label_col: str) -> tuple[pd.Series, str]:
@@ -109,7 +212,7 @@ def _detect_and_verify_labels(df: pd.DataFrame, url_col: str, label_col: str) ->
     return df[label_col].astype(int), note
 
 
-def _save_confusion_matrix_plot(cm: list[list[int]], out_path: Path) -> None:
+def _save_confusion_matrix_plot(cm: list[list[int]], out_path: Path, title: str = "URL Detector (XGBoost)") -> None:
     try:
         import matplotlib
         matplotlib.use("Agg")
@@ -126,7 +229,7 @@ def _save_confusion_matrix_plot(cm: list[list[int]], out_path: Path) -> None:
             yticklabels=["True Legit (0)", "True Phishing (1)"],
             ax=ax,
         )
-        ax.set_title("LYNX AI — URL Detector (XGBoost)\nTest Confusion Matrix")
+        ax.set_title(f"LYNX AI — {title}\nTest Confusion Matrix")
         fig.tight_layout()
         out_path.parent.mkdir(parents=True, exist_ok=True)
         fig.savefig(out_path)
@@ -186,12 +289,9 @@ def train_url_detector(max_samples: int | None = None, seed: int = 42) -> dict[s
         )
         df = df.reset_index(drop=True)
 
-    # Check domain-level leakage risk (group awareness report)
-    def _extract_host(u: str) -> str:
-        s = u.split("://", 1)[-1]
-        return s.split("/", 1)[0].split("?", 1)[0].lower()
-
-    df["__host"] = df[url_col].map(_extract_host)
+    df["source"] = "phiusiil"
+    df["__host"] = df[url_col].map(lambda u: (urlsplit(u).hostname or "").removeprefix("www."))
+    df = df[df["__host"] != ""].reset_index(drop=True)
     unique_hosts = int(df["__host"].nunique())
 
     # Audit HTTPS, www., and path-slash collection biases honestly
@@ -209,22 +309,48 @@ def train_url_detector(max_samples: int | None = None, seed: int = 42) -> dict[s
     }
     print(f"[url_detector] Dataset collection-bias audit: {https_by_class}")
 
-    # Extract debiased canonical host features (strips scheme, www., and path presence)
-    print(f"[url_detector] Extracting {len(FEATURE_NAMES)} debiased canonical host features for {len(df):,} URLs ...")
-    feat_rows = [
-        features_to_vector(extract_canonical_host_features(u, already_normalized=True), FEATURE_NAMES)
-        for u in df[url_col].tolist()
-    ]
-    X = np.asarray(feat_rows, dtype=np.float32)
-    y = df["target"].to_numpy(dtype=np.int32)
+    popular = load_popular_hosts(DATASET_DIR)
+    phishing_regs = set(df.loc[df["target"] == 1, "__host"].map(registrable_domain))
+    extra = [h for h in popular if registrable_domain(h) not in phishing_regs]
+    df = pd.concat(
+        [
+            df[[url_col, "target", "source", "__host"]],
+            pd.DataFrame({url_col: [f"https://{h}" for h in extra], "target": 0, "source": "umbrella", "__host": extra}),
+        ],
+        ignore_index=True,
+    )
+    kaggle = load_kaggle_hosts(popular)
+    kaggle = kaggle[~kaggle["host"].isin(set(df["__host"]))]
+    df = pd.concat(
+        [df, pd.DataFrame({url_col: "https://" + kaggle["host"], "target": kaggle["target"], "source": "kaggle", "__host": kaggle["host"]})],
+        ignore_index=True,
+    )
+    df["target"] = df["target"].astype(int)
+    # One row per host, and every registrable domain stays inside a single split (no leakage).
+    df = df.drop_duplicates(subset=["__host", "target"]).reset_index(drop=True)
+    df["group"] = df["__host"].map(
+        lambda h: h if is_shared_host(h) else registrable_domain(h)
+    )
+    bucket = df["group"].map(lambda g: int(hashlib.sha256(f"{seed}:{g}".encode()).hexdigest(), 16) % 100)
+    train_mask, val_mask, test_mask = bucket < 70, (bucket >= 70) & (bucket < 85), bucket >= 85
 
-    # Stratified 70 / 15 / 15 split
-    X_train, X_temp, y_train, y_temp = train_test_split(
-        X, y, test_size=0.30, stratify=y, random_state=seed
+    trusted = build_trusted_domains(popular, df.loc[train_mask & (df["target"] == 1), "__host"].tolist())
+    (DATA_DIR / "trusted_domains.txt").write_text(
+        "# Well-known registrable domains. Generated by train.py from Cisco Umbrella Top 1M, minus domains seen\n"
+        "# hosting phishing in the training split. Review and edit freely.\n" + "\n".join(trusted) + "\n",
+        encoding="utf-8",
     )
-    X_val, X_test, y_val, y_test = train_test_split(
-        X_temp, y_temp, test_size=0.50, stratify=y_temp, random_state=seed
+    domains.trusted_domains.cache_clear()
+
+    print(f"[url_detector] Extracting {len(FEATURE_NAMES)} host features for {len(df):,} unique hosts ...")
+    X = np.asarray(
+        [features_to_vector(extract_canonical_host_features(u, already_normalized=True)) for u in df[url_col]],
+        dtype=np.float32,
     )
+    y = df["target"].to_numpy(dtype=np.int32)
+    X_train, y_train = X[train_mask], y[train_mask]
+    X_val, y_val = X[val_mask], y[val_mask]
+    X_test, y_test = X[test_mask], y[test_mask]
 
     # Hyperparameter selection on validation split (compact, reproducible search)
     candidates = [
@@ -242,6 +368,7 @@ def train_url_detector(max_samples: int | None = None, seed: int = 42) -> dict[s
             n_jobs=-1,
             early_stopping_rounds=25,
             random_state=seed,
+            scale_pos_weight=PHISHING_WEIGHT,
         )
         cand.fit(X_train, y_train, eval_set=[(X_val, y_val)], verbose=False)
         val_metrics = _evaluate_binary(cand, X_val, y_val)
@@ -255,17 +382,27 @@ def train_url_detector(max_samples: int | None = None, seed: int = 42) -> dict[s
     val_metrics = _evaluate_binary(best_model, X_val, y_val)
     test_metrics = _evaluate_binary(best_model, X_test, y_test)
 
-    # Diagnostic reference: record naive raw-URL ablation note
-    ablation_test = {
-        "note": (
-            "Primary model uses debiased www-stripped canonical host features (removing is_https, "
-            "has_www_prefix, slash_count, and path_length) after auditing PhiUSIIL collection bias "
-            "(legit: 100% https://www., 0% path slashes). Earlier un-debiased run scored 0.9980 F1 "
-            "on PhiUSIIL test but falsely flagged https://docs.python.org/... as 99.99% phishing."
-        ),
-        "undebiased_phiusiil_f1_reference": 0.99804,
-        "undebiased_ood_issue": "Memorized https://www. + zero path slash artifact",
+    test_df = df[test_mask]
+    probs = best_model.predict_proba(X_test)[:, 1]
+    policy_scores = np.array([apply_url_policy(u, float(p) * 100)["score"] for u, p in zip(test_df[url_col], probs)])
+    model_flag, final_flag = probs >= 0.5, policy_scores >= 50
+
+    def _rates(flags: np.ndarray) -> dict[str, float]:
+        src, tgt = test_df["source"].to_numpy(), test_df["target"].to_numpy()
+        return {
+            "phishing_caught": round(float(flags[(tgt == 1) & (src == "phiusiil")].mean()), 4),
+            "false_alarms_homepages": round(float(flags[(tgt == 0) & (src == "phiusiil")].mean()), 4),
+            "false_alarms_popular_subdomains": round(float(flags[src == "umbrella"].mean()), 4),
+            **({"kaggle_phishing_caught": round(float(flags[(tgt == 1) & (src == "kaggle")].mean()), 4),
+                "kaggle_false_alarms": round(float(flags[(tgt == 0) & (src == "kaggle")].mean()), 4)} if (src == "kaggle").any() else {}),
+        }
+
+    breakdown = {
+        "model_only": _rates(model_flag),
+        "model_plus_ownership_policy": _rates(final_flag),
+        "at_least_a_caution_shown": _rates(policy_scores >= 25),
     }
+    print(f"[url_detector] Held-out breakdown: {json.dumps(breakdown)}")
 
     # Top feature importances
     importances = best_model.feature_importances_
@@ -275,7 +412,7 @@ def train_url_detector(max_samples: int | None = None, seed: int = 42) -> dict[s
         reverse=True,
     )[:15]
 
-    model_version = "1.1.0-debiased"
+    model_version = "3.0.0"
     artifact_path = MODEL_DIR / "url_detector.joblib"
     cm_plot_path = REPORTS_DIR / "url_detector_confusion_matrix.png"
     _save_confusion_matrix_plot(test_metrics["confusion_matrix"], cm_plot_path)
@@ -300,9 +437,8 @@ def train_url_detector(max_samples: int | None = None, seed: int = 42) -> dict[s
         "model_name": "url_detector",
         "model_version": model_version,
         "label_mapping": {0: "legitimate", 1: "phishing"},
-        "dataset": "UCI PhiUSIIL Phishing URL Dataset (ID 967)",
+        "dataset": "UCI PhiUSIIL + Cisco Umbrella Top 1M + two Kaggle link collections",
         "test_metrics": test_metrics,
-        "ablation_no_https_metrics": ablation_test,
         "dataset_https_audit": https_by_class,
         "trained_at": datetime.now(timezone.utc).isoformat(),
     }
@@ -320,7 +456,7 @@ def train_url_detector(max_samples: int | None = None, seed: int = 42) -> dict[s
         "model_version": model_version,
         "status": "trained",
         "dataset_source": PHIUSIIL_ZIP_URL,
-        "dataset_name": "UCI PhiUSIIL Phishing URL Dataset (ID 967)",
+        "dataset_name": "UCI PhiUSIIL (ID 967) + Cisco Umbrella Top 1M + two Kaggle link collections",
         "dataset_license": DATASET_LICENSE,
         "raw_rows": raw_rows,
         "missing_values_dropped": missing_before,
@@ -330,10 +466,9 @@ def train_url_detector(max_samples: int | None = None, seed: int = 42) -> dict[s
         "class_distribution": class_dist,
         "label_mapping_note": label_mapping_note,
         "preprocessing": (
-            "Dropped all HTML/DOM/webpage-derived columns and URLSimilarityIndex to eliminate "
-            "data leakage. Audited UCI PhiUSIIL collection bias (legitimate rows: 100% https://www., "
-            f"0% path slashes) and switched to {len(FEATURE_NAMES)} debiased www-stripped canonical "
-            "host lexical features for realistic out-of-distribution generalization."
+            "Host-only features split by the Public Suffix List; scheme, www. and path excluded because they encode how "
+            "PhiUSIIL was collected. Popular real subdomains added as legitimate examples. One row per host, "
+            "split by registrable domain so no domain appears in two splits."
         ),
         "excluded_columns_count": len(dropped_webpage_cols),
         "training_configuration": {
@@ -346,22 +481,22 @@ def train_url_detector(max_samples: int | None = None, seed: int = 42) -> dict[s
         "splits": {"train": int(len(X_train)), "val": int(len(X_val)), "test": int(len(X_test))},
         "validation_metrics": val_metrics,
         "test_metrics": test_metrics,
-        "ablation_without_is_https": ablation_test,
+        "held_out_breakdown": breakdown,
         "dataset_https_audit": https_by_class,
         "top_features": top_features,
-        "artifact_path": str(artifact_path),
-        "feature_schema_path": str(SCHEMA_PATH),
-        "confusion_matrix_plot": str(cm_plot_path),
+        "artifact_path": artifact_path.relative_to(BACKEND_ROOT).as_posix(),
+        "feature_schema_path": SCHEMA_PATH.relative_to(BACKEND_ROOT).as_posix(),
+        "confusion_matrix_plot": cm_plot_path.relative_to(BACKEND_ROOT).as_posix(),
         "hardware": {"platform": platform.platform(), "device": "CPU (XGBoost hist, all cores)"},
         "training_duration_seconds": elapsed,
         "known_limitations": [
-            (
-                f"UCI PhiUSIIL collection-bias audit: legitimate rows are {https_by_class['legitimate_https_ratio']:.1%} HTTPS, "
-                f"{https_by_class['legitimate_www_ratio']:.1%} www., and {https_by_class['legitimate_path_slash_ratio']:.1%} contain path slashes. "
-                "Removing those shortcut features lowers synthetic in-dataset F1 from 0.9980 to ~0.79 while dramatically improving real-world URL generalization."
-            ),
-            "Canonical host-only classification ignores malicious query/path lures on legitimate hosting platforms; combine with analyst lexical evidence and threat intelligence.",
-            "Raw XGBoost probability outputs are uncalibrated model scores, not guaranteed real-world likelihoods.",
+            "About 30% of the phishing hosts in this dataset sit on free hosting (web.app, weebly...), where it has almost no "
+            "legitimate examples. The model alone would condemn every such page, so the domain rules lower those to a "
+            "caution unless there is other evidence. That costs recall and avoids flagging ordinary free websites.",
+            "Judges the hostname, not the page. A hacked but otherwise normal website looks normal to this model.",
+            "The false-alarm rate on popular subdomains uses the same source as the trusted list, so the "
+            "'model_plus_ownership_policy' figure for that row is optimistic; see 'model_only' for the raw rate.",
+            "Scores are uncalibrated and are not real-world probabilities.",
         ],
         "reproduce_command": "python -m app.ai.url_detector.train",
         "trained_at": datetime.now(timezone.utc).isoformat(),

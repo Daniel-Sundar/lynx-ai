@@ -5,13 +5,16 @@ from __future__ import annotations
 from fastapi import APIRouter, Depends, HTTPException, Query, Request, status
 from sqlalchemy.orm import Session
 
-from app.core.deps import get_current_user, record_audit_log
+from app.core.deps import get_current_user, record_audit_log, require_roles
 from app.core.security import utcnow
 from app.database.session import get_db
 from app.models.entities import Analysis, Incident, IncidentNote, User
+from app.services.defense import is_staff
+from app.services.scanner import visible_analyses, visible_incidents
 from app.schemas import IncidentCreateRequest, IncidentNoteRequest, IncidentUpdateRequest
 
 router = APIRouter(prefix="/incidents", tags=["Incidents"])
+staff = require_roles("admin", "analyst")
 
 
 def _serialize_incident(inc: Incident, db: Session, include_notes: bool = False) -> dict:
@@ -53,7 +56,7 @@ def _serialize_incident(inc: Incident, db: Session, include_notes: bool = False)
 
 
 @router.get("/assignees")
-def list_assignees(current_user: User = Depends(get_current_user), db: Session = Depends(get_db)):
+def list_assignees(current_user: User = Depends(staff), db: Session = Depends(get_db)):
     users = db.query(User).filter(User.is_active.is_(True)).all()
     return {
         "items": [
@@ -72,7 +75,7 @@ def list_incidents(
     current_user: User = Depends(get_current_user),
     db: Session = Depends(get_db),
 ):
-    q = db.query(Incident)
+    q = visible_incidents(db, current_user)
     if not include_synthetic:
         q = q.filter(Incident.is_synthetic.is_(False))
     if status_filter:
@@ -95,7 +98,7 @@ def create_incident(
     db: Session = Depends(get_db),
 ):
     if payload.related_analysis_id:
-        if db.query(Analysis).filter(Analysis.id == payload.related_analysis_id).first() is None:
+        if visible_analyses(db, current_user).filter(Analysis.id == payload.related_analysis_id).first() is None:
             raise HTTPException(status_code=404, detail="Related analysis not found.")
 
     if payload.assigned_user_id:
@@ -110,7 +113,8 @@ def create_incident(
         category=payload.category.strip(),
         source=payload.source.strip(),
         related_analysis_id=payload.related_analysis_id,
-        assigned_user_id=payload.assigned_user_id or current_user.id,
+        # A viewer can report an incident but not choose who handles it.
+        assigned_user_id=(payload.assigned_user_id or current_user.id) if is_staff(current_user) else None,
         created_by_user_id=current_user.id,
         related_indicators=payload.related_indicators,
         is_synthetic=payload.is_synthetic,
@@ -141,7 +145,7 @@ def get_incident(
     current_user: User = Depends(get_current_user),
     db: Session = Depends(get_db),
 ):
-    inc = db.query(Incident).filter(Incident.id == incident_id).first()
+    inc = visible_incidents(db, current_user).filter(Incident.id == incident_id).first()
     if inc is None:
         raise HTTPException(status_code=404, detail="Incident not found.")
     return _serialize_incident(inc, db, include_notes=True)
@@ -152,10 +156,10 @@ def update_incident(
     incident_id: str,
     payload: IncidentUpdateRequest,
     request: Request,
-    current_user: User = Depends(get_current_user),
+    current_user: User = Depends(staff),
     db: Session = Depends(get_db),
 ):
-    inc = db.query(Incident).filter(Incident.id == incident_id).first()
+    inc = visible_incidents(db, current_user).filter(Incident.id == incident_id).first()
     if inc is None:
         raise HTTPException(status_code=404, detail="Incident not found.")
 
@@ -207,10 +211,10 @@ def add_incident_note(
     incident_id: str,
     payload: IncidentNoteRequest,
     request: Request,
-    current_user: User = Depends(get_current_user),
+    current_user: User = Depends(staff),
     db: Session = Depends(get_db),
 ):
-    inc = db.query(Incident).filter(Incident.id == incident_id).first()
+    inc = visible_incidents(db, current_user).filter(Incident.id == incident_id).first()
     if inc is None:
         raise HTTPException(status_code=404, detail="Incident not found.")
 

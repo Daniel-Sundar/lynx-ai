@@ -68,6 +68,17 @@ def combine_subject_and_body(subject: str = "", body: str = "") -> str:
     return subj or b
 
 
+def model_text(subject: str = "", body: str = "") -> str:
+    """Exact text given to the model, in training and in production.
+
+    Links and addresses are masked: links are judged by the URL detector, and raw addresses let the
+    model memorise who collected a corpus instead of what phishing sounds like.
+    """
+    text = combine_subject_and_body(subject, body)
+    text = _URL_RE.sub("[link]", text)
+    return _EMAIL_ADDR_RE.sub("[address]", text)
+
+
 def text_fingerprint(text: str) -> str:
     """Stable normalized fingerprint for preventing duplicate leakage across train/val/test."""
     norm = re.sub(r"[^a-z0-9]", "", text.lower())

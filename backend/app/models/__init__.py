@@ -7,9 +7,11 @@ from app.models.entities import (
     BehavioralEvent,
     CopilotConversation,
     CopilotMessage,
+    DefenseAction,
     Incident,
     IncidentNote,
     ModelRegistry,
+    PlatformSetting,
     ProviderConfiguration,
     RefreshToken,
     Report,
@@ -40,4 +42,6 @@ __all__ = [
     "ProviderConfiguration",
     "ModelRegistry",
     "Report",
+    "DefenseAction",
+    "PlatformSetting",
 ]

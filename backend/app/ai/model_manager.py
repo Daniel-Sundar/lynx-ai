@@ -9,6 +9,7 @@ from typing import Any
 
 from app.ai.anomaly_detector.predict import AnomalyDetectorService
 from app.ai.email_detector.predict import EmailDetectorService
+from app.ai.log_detector.predict import LogDetectorService
 from app.ai.url_detector.predict import URLDetectorService
 from app.core.config import get_settings
 
@@ -26,6 +27,7 @@ class AIModelManager:
         self.anomaly_detector = AnomalyDetectorService(
             base / "anomaly_detector" / "model" / "anomaly_detector.joblib"
         )
+        self.log_detector = LogDetectorService(base / "log_detector" / "model")
         self._initialized = False
         self.last_loaded_at: str | None = None
 
@@ -33,12 +35,13 @@ class AIModelManager:
         if not self.enabled:
             self._initialized = True
             self.last_loaded_at = datetime.now(timezone.utc).isoformat()
-            return {"url_detector": False, "email_detector": False, "anomaly_detector": False}
+            return {"url_detector": False, "email_detector": False, "anomaly_detector": False, "log_detector": False}
 
         results = {
             "url_detector": self.url_detector.load(),
             "email_detector": self.email_detector.load(),
             "anomaly_detector": self.anomaly_detector.load(),
+            "log_detector": self.log_detector.load(),
         }
         self._initialized = True
         self.last_loaded_at = datetime.now(timezone.utc).isoformat()
@@ -68,7 +71,7 @@ class AIModelManager:
                 "version": self.url_detector.model_version,
                 "artifact_path": str(self.url_detector.artifact_path),
                 "load_error": self.url_detector.load_error,
-                "dataset": "UCI PhiUSIIL Phishing URL Dataset",
+                "dataset": "UCI PhiUSIIL, Cisco Umbrella and two Kaggle link collections",
             },
             "email_detector": {
                 "display_name": "DistilBERT Phishing Email Detector",
@@ -79,7 +82,7 @@ class AIModelManager:
                 "artifact_path": str(self.email_detector.model_dir),
                 "load_error": self.email_detector.load_error,
                 "device": str(self.email_detector.device) if self.email_detector.loaded else "unloaded",
-                "dataset": "drorrabin/phishing_emails-data",
+                "dataset": "Nazario, Nigerian Fraud, SpamAssassin, Enron, Ling, CEAS-08, Kaggle 300k collection + synthetic modern templates",
             },
             "anomaly_detector": {
                 "display_name": "Isolation Forest Behavioral Detector",
@@ -91,14 +94,24 @@ class AIModelManager:
                 "load_error": self.anomaly_detector.load_error,
                 "dataset": "Synthetic Authorized Activity Baseline",
             },
+            "log_detector": {
+                "display_name": "Log and File Checkers",
+                "model_type": "xgboost_isolation_forest_logistic_regression",
+                "loaded": self.log_detector.loaded,
+                "status": "loaded" if self.log_detector.loaded else "unavailable",
+                "version": self.log_detector.model_version,
+                "artifact_path": str(self.log_detector.model_dir),
+                "load_error": self.log_detector.load_error,
+                "dataset": "CIC-IDS2017/2018, CIC-IoT2023, UNSW-NB15, NSL-KDD, CIC-MalMem-2022, Drebin, BETH, SQL injection and XSS sets",
+            },
         }
         loaded_count = sum(1 for m in models.values() if m["loaded"])
-        overall = "healthy" if loaded_count == 3 else ("degraded" if loaded_count > 0 else "unavailable")
+        overall = "healthy" if loaded_count == len(models) else ("degraded" if loaded_count > 0 else "unavailable")
         return {
             "overall_status": overall,
             "ai_enabled": self.enabled,
             "loaded_count": loaded_count,
-            "total_models": 3,
+            "total_models": len(models),
             "last_loaded_at": self.last_loaded_at,
             "models": models,
         }
@@ -121,6 +134,7 @@ class AIModelManager:
                 "dataset_name": rep.get("dataset_name"),
                 "is_synthetic_benchmark": rep.get("is_synthetic_benchmark", False),
                 "splits": rep.get("splits"),
+                "version": rep.get("model_version"),
                 "test_metrics": rep.get("test_metrics"),
                 "validation_metrics": rep.get("validation_metrics"),
                 "ablation_without_is_https": rep.get("ablation_without_is_https"),
@@ -128,6 +142,12 @@ class AIModelManager:
                 "hardware": rep.get("hardware"),
                 "known_limitations": rep.get("known_limitations", []),
                 "trained_at": rep.get("trained_at"),
+            }
+        logs = self._read_report("log_detector")
+        for fmt, rep in logs.get("formats", {}).items():
+            per_model[f"log_detector:{fmt}"] = {
+                "status": "trained", "dataset_name": rep["dataset"], "is_synthetic_benchmark": False, "splits": rep["splits"], "version": logs.get("model_version"),
+                "test_metrics": rep["test_metrics"], "known_limitations": rep["known_limitations"], "trained_at": logs.get("trained_at"),
             }
         return {
             "generated_at": combined.get("generated_at"),

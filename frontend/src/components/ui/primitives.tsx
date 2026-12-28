@@ -42,12 +42,12 @@ export function Button({
   ...props
 }: React.ButtonHTMLAttributes<HTMLButtonElement> & {
   variant?: 'primary' | 'secondary' | 'ghost' | 'danger';
-  size?: 'sm' | 'md' | 'lg';
+  size?: 'sm' | 'md' | 'lg' | 'xl';
   loading?: boolean;
 }) {
   const variants = {
     primary:
-      'bg-gradient-to-r from-cyan-500 to-violet-500 text-slate-950 font-semibold hover:brightness-110 shadow-lynx-glow',
+      'bg-cyan-400 text-slate-950 font-semibold hover:bg-cyan-300',
     secondary:
       'bg-slate-800/80 text-slate-100 border border-slate-700 hover:bg-slate-700/80 hover:border-cyan-500/40',
     ghost: 'bg-transparent text-slate-300 hover:bg-slate-800/70 hover:text-slate-50',
@@ -57,6 +57,7 @@ export function Button({
     sm: 'px-3 py-1.5 text-xs',
     md: 'px-4 py-2 text-sm',
     lg: 'px-5 py-2.5 text-sm',
+    xl: 'min-h-[48px] min-w-0 px-5 py-2.5 text-sm font-semibold',
   };
   return (
     <button
@@ -85,7 +86,7 @@ export function Badge({
   return (
     <span
       className={cn(
-        'inline-flex items-center gap-1 rounded-full border px-2.5 py-0.5 text-[11px] font-semibold uppercase tracking-wider',
+        'inline-flex items-center gap-1 rounded-full border px-2.5 py-0.5 text-xs font-semibold capitalize',
         className,
       )}
     >
@@ -98,14 +99,14 @@ export function SeverityBadge({ severity }: { severity: string }) {
   return <Badge className={severityStyles(severity)}>{severity}</Badge>;
 }
 
-export function StatusBadge({ status }: { status: string }) {
-  return <Badge className={statusStyles(status)}>{status.replace(/_/g, ' ')}</Badge>;
+export function StatusBadge({ status, label }: { status: string; label?: string }) {
+  return <Badge className={statusStyles(status)}>{label ?? status.replace(/_/g, ' ')}</Badge>;
 }
 
 export function SyntheticBadge() {
   return (
     <Badge className="border-amber-500/30 bg-amber-500/10 text-amber-300">
-      <FlaskConical className="h-3 w-3" /> Synthetic Demo
+      <FlaskConical className="h-3 w-3" /> Example
     </Badge>
   );
 }
@@ -226,7 +227,7 @@ export function RiskGauge({ score }: { score: number | null | undefined }) {
       </svg>
       <div className="absolute text-center">
         <div className="text-xl font-bold text-slate-50">{numeric === null ? 'N/A' : Math.round(numeric)}</div>
-        <div className="text-[10px] uppercase tracking-wider text-slate-400">Risk</div>
+        <div className="text-xs uppercase tracking-wider text-slate-400">Risk</div>
       </div>
     </div>
   );

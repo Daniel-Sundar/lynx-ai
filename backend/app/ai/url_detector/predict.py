@@ -17,6 +17,7 @@ from app.ai.url_detector.features import (
     extract_url_features,
     features_to_vector,
 )
+from app.ai.url_detector.policy import apply_url_policy
 from app.core.ssrf import defang_url, normalize_url
 
 DEFAULT_ARTIFACT_PATH = Path(__file__).resolve().parent / "model" / "url_detector.joblib"
@@ -114,8 +115,10 @@ class URLDetectorService:
 
         vec = np.asarray([features_to_vector(model_feats, self.feature_names)], dtype=np.float32)
         phishing_prob = float(self.model.predict_proba(vec)[0, 1])
-        is_phishing = phishing_prob >= 0.5
-        risk_score = round(phishing_prob * 100.0, 2)
+        policy = apply_url_policy(normalized, phishing_prob * 100.0)
+        risk_score = policy["score"]
+        is_phishing = risk_score >= 50.0
+        human_evidence = policy["reasons"] + human_evidence
         contributions = self._top_tree_shap_contributions(vec, top_k=8)
 
         recommendations = (
@@ -126,7 +129,7 @@ class URLDetectorService:
             ]
             if is_phishing
             else [
-                "No immediate phishing indicators triggered by the lexical XGBoost model.",
+                "No strong phishing signs were found in this web address.",
                 "Continue verifying sender context and certificate details before entering sensitive credentials.",
             ]
         )
@@ -138,9 +141,10 @@ class URLDetectorService:
             "normalized_url": normalized,
             "defanged_url": defang_url(normalized),
             "prediction": "phishing" if is_phishing else "legitimate",
-            "confidence": round(phishing_prob if is_phishing else (1.0 - phishing_prob), 4),
+            "confidence": round((risk_score if is_phishing else 100.0 - risk_score) / 100.0, 4),
             "phishing_probability": round(phishing_prob, 4),
-            "confidence_type": "uncalibrated_model_probability",
+            "confidence_type": "uncalibrated_model_score_with_domain_rules",
+            "policy": policy,
             "risk_score": risk_score,
             "features": display_feats,
             "model_features": model_feats,
@@ -148,9 +152,9 @@ class URLDetectorService:
             "evidence": human_evidence,
             "recommendations": recommendations,
             "limitations": [
-                "XGBoost model uses debiased www-stripped canonical host features (excluding https/www/path-slash PhiUSIIL artifacts).",
+                "Judges the web address only. A hacked but otherwise normal website can look safe.",
                 "Never fetches the target webpage (SSRF-safe). Combine with path/keyword evidence and threat intelligence.",
-                "Reported probability is the raw XGBoost output, not a guaranteed real-world likelihood.",
+                "The score combines the XGBoost model with the domain rules listed as evidence. It is not a real-world probability.",
             ],
             "timestamp": now_iso,
         }

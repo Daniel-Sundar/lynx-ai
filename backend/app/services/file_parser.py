@@ -21,12 +21,12 @@ _IP_RE = re.compile(r"\b(?:\d{1,3}\.){3}\d{1,3}\b")
 _BLOCKED_MAGIC = (b"MZ", b"\x7fELF", b"\xca\xfe\xba\xbe", b"PK\x03\x04", b"\x1f\x8b")
 
 
-def extract_safe_text_and_indicators(filename: str, content: bytes) -> dict:
-    settings = get_settings()
+def read_safe_text(filename: str, content: bytes, limit_mb: int) -> tuple[str, str, str]:
+    """(file name, extension, text). Raises ValueError for anything that is not a small plain-text file."""
     if len(content) == 0:
         raise ValueError("Uploaded file is empty.")
-    if len(content) > settings.max_upload_bytes:
-        raise ValueError(f"File exceeds maximum allowed size of {settings.max_upload_size_mb} MB.")
+    if len(content) > limit_mb * 1024 * 1024:
+        raise ValueError(f"File exceeds maximum allowed size of {limit_mb} MB.")
 
     safe_name = Path(filename or "upload.txt").name
     ext = Path(safe_name).suffix.lower()
@@ -46,6 +46,11 @@ def extract_safe_text_and_indicators(filename: str, content: bytes) -> dict:
     text = content.decode("utf-8", errors="replace").strip()
     if not text:
         raise ValueError("No readable text content found in uploaded file.")
+    return safe_name, ext, text
+
+
+def extract_safe_text_and_indicators(filename: str, content: bytes) -> dict:
+    safe_name, ext, text = read_safe_text(filename, content, get_settings().max_upload_size_mb)
 
     urls = list(dict.fromkeys(u.rstrip(".,;:!?\"')") for u in _URL_RE.findall(text)))[:25]
     emails = list(dict.fromkeys(_EMAIL_RE.findall(text)))[:25]

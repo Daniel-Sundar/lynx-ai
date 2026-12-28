@@ -13,11 +13,13 @@ from app.models.entities import (
     AnomalyResult,
     CopilotConversation,
     CopilotMessage,
+    DefenseAction,
     Incident,
     User,
 )
 from app.schemas import CopilotChatRequest
 from app.services.copilot import generate_copilot_reply
+from app.services.scanner import visible_analyses, visible_incidents
 
 router = APIRouter(prefix="/copilot", tags=["AI Copilot"])
 
@@ -59,7 +61,7 @@ async def copilot_chat(
 
     context_bundle: dict = {}
     if analysis_id:
-        a = db.query(Analysis).filter(Analysis.id == analysis_id).first()
+        a = visible_analyses(db, current_user).filter(Analysis.id == analysis_id).first()
         if a:
             context_bundle["analysis"] = {
                 "id": a.id,
@@ -78,9 +80,12 @@ async def copilot_chat(
                 "explanation": a.explanation,
                 "recommendations": a.recommendations,
                 "limitations": a.limitations,
+                "attack_story": (a.raw_result or {}).get("attack_story"),
+                "related": (a.raw_result or {}).get("related", []),
+                "defense": (a.raw_result or {}).get("defense"),
             }
     if incident_id:
-        inc = db.query(Incident).filter(Incident.id == incident_id).first()
+        inc = visible_incidents(db, current_user).filter(Incident.id == incident_id).first()
         if inc:
             context_bundle["incident"] = {
                 "id": inc.id,
@@ -94,16 +99,21 @@ async def copilot_chat(
             }
 
     # Include lightweight live SOC summary counts
-    all_a = db.query(Analysis).all()
+    all_a = visible_analyses(db, current_user).all()
     context_bundle["overview"] = {
         "total_analyses": len(all_a),
         "synthetic_analyses": sum(1 for x in all_a if x.is_synthetic),
         "threats_detected": sum(1 for x in all_a if x.severity in ("high", "critical")),
         "critical_alerts": sum(1 for x in all_a if x.severity == "critical"),
-        "open_incidents": db.query(Incident).filter(Incident.status.in_(["New", "Investigating"])).count(),
+        "open_incidents": visible_incidents(db, current_user).filter(Incident.status.in_(["New", "Investigating"])).count(),
+        "active_blocks": db.query(DefenseAction).filter(DefenseAction.status == "active").count(),
         "behavioral_anomalies": db.query(AnomalyResult).filter(AnomalyResult.is_anomaly.is_(True)).count(),
     }
 
+    history = [
+        {"role": m.role, "content": m.content}
+        for m in sorted(convo.messages, key=lambda x: x.created_at)[-6:]
+    ]
     user_msg = CopilotMessage(
         conversation_id=convo.id,
         role="user",
@@ -113,7 +123,7 @@ async def copilot_chat(
     db.add(user_msg)
     db.flush()
 
-    reply = await generate_copilot_reply(payload.message.strip(), context_bundle)
+    reply = await generate_copilot_reply(payload.message.strip(), context_bundle, history)
     assistant_msg = CopilotMessage(
         conversation_id=convo.id,
         role="assistant",

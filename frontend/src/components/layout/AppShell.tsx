@@ -1,168 +1,80 @@
-import React, { useState } from 'react';
+import { Suspense, useState } from 'react';
 import { Link, NavLink, Outlet, useLocation, useNavigate } from 'react-router-dom';
-import { useQuery } from '@tanstack/react-query';
-import {
-  Activity,
-  Bell,
-  Bot,
-  ChevronLeft,
-  ChevronRight,
-  FileText,
-  FlaskConical,
-  Globe,
-  LayoutDashboard,
-  Link2,
-  LogOut,
-  MailWarning,
-  Menu,
-  Network,
-  Radar,
-  Search,
-  Settings,
-  ShieldAlert,
-  X,
-} from 'lucide-react';
+import { useQuery, useQueryClient } from '@tanstack/react-query';
+import { Bell, ChevronDown, LogOut, Menu, Settings, X } from 'lucide-react';
+import { VerdictBadge } from '@/components/check/Verdict';
+import { MAIN_NAV, MORE_NAV, SETTINGS_NAV, type NavItem } from '@/components/layout/nav';
+import { SearchBox } from '@/components/layout/SearchBox';
 import { LynxLogo } from '@/components/ui/LynxLogo';
 import { useAuth } from '@/hooks/useAuth';
 import { apiRequest } from '@/services/api';
-import type { DashboardOverview } from '@/types/api';
-import { cn, severityStyles } from '@/lib/utils';
-
-const NAV_ITEMS = [
-  { to: '/', label: 'Overview', icon: LayoutDashboard, exact: true },
-  { to: '/scanner', label: 'Threat Scanner', icon: Radar },
-  { to: '/email', label: 'Email Intelligence', icon: MailWarning },
-  { to: '/url', label: 'URL Intelligence', icon: Link2 },
-  { to: '/intelligence', label: 'Threat Intel', icon: Globe },
-  { to: '/graph', label: 'Threat Graph', icon: Network },
-  { to: '/behavior', label: 'Behavioral Monitor', icon: Activity },
-  { to: '/incidents', label: 'Incidents', icon: ShieldAlert },
-  { to: '/copilot', label: 'AI Copilot', icon: Bot },
-  { to: '/simulator', label: 'Defense Simulator', icon: FlaskConical },
-  { to: '/reports', label: 'Reports', icon: FileText },
-  { to: '/settings', label: 'Settings', icon: Settings },
-];
+import { levelOf, titleOf } from '@/lib/plain';
+import type { AnalysisRecord } from '@/types/api';
+import { cn } from '@/lib/utils';
 
 export function AppShell() {
-  const [collapsed, setCollapsed] = useState(false);
   const [mobileOpen, setMobileOpen] = useState(false);
   const [notifOpen, setNotifOpen] = useState(false);
   const [profileOpen, setProfileOpen] = useState(false);
-  const [globalSearch, setGlobalSearch] = useState('');
   const { user, logout } = useAuth();
   const location = useLocation();
   const navigate = useNavigate();
 
-  const overviewQuery = useQuery({
-    queryKey: ['dashboard-overview', true],
-    queryFn: () => apiRequest<DashboardOverview>('/api/v1/dashboard/overview?include_synthetic=true'),
+  const qc = useQueryClient();
+  const staff = user?.role !== 'viewer';
+  const inMore = MORE_NAV.some((i) => location.pathname.startsWith(i.to));
+  const [moreOpen, setMoreOpen] = useState(inMore);
+
+  const alertsQuery = useQuery({
+    queryKey: ['checks', 'alerts'],
+    queryFn: () => apiRequest<{ items: AnalysisRecord[] }>('/api/v1/ai/analyses?limit=5&level=danger&include_synthetic=false'),
     refetchInterval: 45000,
   });
-
-  const currentNav = NAV_ITEMS.find((item) =>
-    item.exact ? location.pathname === item.to : location.pathname.startsWith(item.to),
-  );
-
-  const criticalCount = overviewQuery.data?.kpis.critical_alerts ?? 0;
-  const recentAlerts = (overviewQuery.data?.recent_events ?? []).slice(0, 5);
-  const loadedModels = overviewQuery.data?.model_health.loaded_count ?? 0;
-  const totalModels = overviewQuery.data?.model_health.total_models ?? 3;
-
-  const handleGlobalSearch = (e: React.FormEvent) => {
-    e.preventDefault();
-    const q = globalSearch.trim();
-    if (!q) return;
-    if (q.startsWith('http://') || q.startsWith('https://')) {
-      navigate(`/url?q=${encodeURIComponent(q)}`);
-    } else if (q.includes('@')) {
-      navigate(`/intelligence?q=${encodeURIComponent(q)}`);
-    } else {
-      navigate(`/incidents?q=${encodeURIComponent(q)}`);
-    }
-    setGlobalSearch('');
-  };
+  const alerts = alertsQuery.data?.items ?? [];
 
   const handleSignOut = async () => {
     await logout();
+    qc.clear(); // the next person on this device must not see these results
     navigate('/login');
   };
 
-  const renderNavLinks = (onNavigate?: () => void) => (
-    <nav className="mt-4 flex-1 space-y-1 overflow-y-auto px-2.5">
-      {NAV_ITEMS.map(({ to, label, icon: Icon, exact }) => (
-        <NavLink
-          key={to}
-          to={to}
-          end={exact}
-          onClick={onNavigate}
-          className={({ isActive }) =>
-            cn(
-              'group flex items-center gap-3 rounded-lg px-3 py-2 text-sm font-medium transition-all',
-              isActive
-                ? 'bg-gradient-to-r from-cyan-500/20 to-violet-500/10 text-cyan-300 border border-cyan-500/30 shadow-lynx-glow'
-                : 'text-slate-400 border border-transparent hover:bg-slate-800/60 hover:text-slate-100',
-            )
-          }
-          title={collapsed ? label : undefined}
-        >
-          <Icon className="h-4 w-4 shrink-0" />
-          {!collapsed && <span className="truncate">{label}</span>}
-        </NavLink>
-      ))}
+  const link = ({ to, label, icon: Icon }: NavItem, onNavigate?: () => void) => (
+    <NavLink
+      key={to} to={to} end={to === '/'} onClick={onNavigate}
+      className={({ isActive }) => cn(
+        'flex min-h-[44px] items-center gap-3 rounded-lg px-3 text-sm font-medium transition-colors',
+        isActive ? 'bg-cyan-500/15 text-cyan-300' : 'text-slate-300 hover:bg-slate-800/70 hover:text-slate-50',
+      )}
+    >
+      <Icon className="h-5 w-5 shrink-0" aria-hidden /> {label}
+    </NavLink>
+  );
+
+  const renderNav = (onNavigate?: () => void) => (
+    <nav className="flex flex-1 flex-col gap-1 overflow-y-auto p-3" aria-label="Main">
+      {MAIN_NAV.filter((i) => !i.staff || staff).map((i) => link(i, onNavigate))}
+      {staff && (
+        <>
+          <button
+            type="button" aria-expanded={moreOpen} onClick={() => setMoreOpen((v) => !v)}
+            className="mt-3 flex min-h-[44px] items-center justify-between rounded-lg px-3 text-sm font-medium text-slate-400 hover:bg-slate-800/70 hover:text-slate-100"
+          >
+            More tools <ChevronDown className={cn('h-4 w-4 transition', moreOpen && 'rotate-180')} aria-hidden />
+          </button>
+          {moreOpen && MORE_NAV.map((i) => link(i, onNavigate))}
+        </>
+      )}
+      <div className="mt-auto pt-3">{link(SETTINGS_NAV, onNavigate)}</div>
     </nav>
   );
 
   return (
-    <div className="flex min-h-screen bg-[#080B14] bg-lynx-grid bg-[size:32px_32px] text-slate-100">
+    <div className="flex min-h-screen bg-[#080B14] text-slate-100">
+      <a href="#main" className="sr-only z-50 rounded-lg bg-cyan-400 px-4 py-2 font-semibold text-slate-950 focus:not-sr-only focus:absolute focus:left-4 focus:top-3">Skip to content</a>
       {/* Desktop sidebar */}
-      <aside
-        className={cn(
-          'sticky top-0 hidden h-screen shrink-0 flex-col border-r border-slate-800/80 bg-[#0D1220]/95 backdrop-blur-xl transition-all duration-200 lg:flex',
-          collapsed ? 'w-[74px]' : 'w-64',
-        )}
-      >
-        <div className="flex h-16 items-center justify-between border-b border-slate-800/70 px-4">
-          <Link to="/" className="overflow-hidden">
-            <LynxLogo size={32} showWordmark={!collapsed} />
-          </Link>
-        </div>
-
-        {renderNavLinks()}
-
-        <div className="border-t border-slate-800/70 p-3">
-          {!collapsed && (
-            <div className="mb-2.5 rounded-lg border border-slate-800 bg-[#080B14]/70 px-3 py-2">
-              <div className="flex items-center justify-between text-[11px]">
-                <span className="text-slate-400">AI Models Ready</span>
-                <span
-                  className={cn(
-                    'font-semibold',
-                    loadedModels === totalModels
-                      ? 'text-emerald-400'
-                      : loadedModels > 0
-                        ? 'text-amber-400'
-                        : 'text-rose-400',
-                  )}
-                >
-                  {loadedModels}/{totalModels}
-                </span>
-              </div>
-              <div className="mt-1.5 h-1.5 w-full overflow-hidden rounded-full bg-slate-800">
-                <div
-                  className="h-full rounded-full bg-gradient-to-r from-cyan-400 to-violet-500 transition-all"
-                  style={{ width: `${(loadedModels / Math.max(1, totalModels)) * 100}%` }}
-                />
-              </div>
-            </div>
-          )}
-          <button
-            onClick={() => setCollapsed((c) => !c)}
-            className="flex w-full items-center justify-center gap-2 rounded-lg border border-slate-800 bg-slate-900/60 py-1.5 text-xs text-slate-400 transition hover:border-cyan-500/40 hover:text-slate-100"
-            aria-label={collapsed ? 'Expand sidebar' : 'Collapse sidebar'}
-          >
-            {collapsed ? <ChevronRight className="h-4 w-4" /> : <><ChevronLeft className="h-4 w-4" /> Collapse</>}
-          </button>
-        </div>
+      <aside className="sticky top-0 hidden h-screen w-60 shrink-0 flex-col border-r border-slate-800/80 bg-[#0D1220] lg:flex">
+        <Link to="/" className="flex h-16 items-center border-b border-slate-800/70 px-4" aria-label="LYNX AI home"><LynxLogo size={32} showWordmark /></Link>
+        {renderNav()}
       </aside>
 
       {/* Mobile drawer */}
@@ -174,44 +86,21 @@ export function AppShell() {
               <LynxLogo size={30} showWordmark />
               <button
                 onClick={() => setMobileOpen(false)}
-                className="rounded-lg p-1.5 text-slate-400 hover:bg-slate-800 hover:text-white"
+                aria-label="Close menu"
+                className="flex h-11 w-11 items-center justify-center rounded-lg text-slate-400 hover:bg-slate-800 hover:text-white"
               >
                 <X className="h-5 w-5" />
               </button>
             </div>
-            {renderNavLinks(() => setMobileOpen(false))}
+            {renderNav(() => setMobileOpen(false))}
           </aside>
         </div>
       )}
 
       {/* Main area */}
       <div className="flex min-w-0 flex-1 flex-col">
-        <header className="sticky top-0 z-30 flex h-16 items-center justify-between gap-4 border-b border-slate-800/80 bg-[#0D1220]/90 px-4 backdrop-blur-xl sm:px-6">
-          <div className="flex min-w-0 items-center gap-3">
-            <button
-              onClick={() => setMobileOpen(true)}
-              className="rounded-lg border border-slate-800 p-2 text-slate-300 hover:bg-slate-800 lg:hidden"
-              aria-label="Open navigation menu"
-            >
-              <Menu className="h-4 w-4" />
-            </button>
-            <div className="hidden text-xs text-slate-500 sm:flex sm:items-center sm:gap-1.5">
-              <span>LYNX AI</span>
-              <span>/</span>
-              <span className="font-medium text-slate-200">{currentNav?.label ?? 'Command Center'}</span>
-            </div>
-          </div>
-
-          <form onSubmit={handleGlobalSearch} className="relative hidden max-w-sm flex-1 md:block">
-            <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-500" />
-            <input
-              type="text"
-              value={globalSearch}
-              onChange={(e) => setGlobalSearch(e.target.value)}
-              placeholder="Search incidents, URLs, indicators..."
-              className="w-full rounded-lg border border-slate-800 bg-[#080B14]/90 py-1.5 pl-9 pr-3 text-xs text-slate-100 placeholder-slate-500 focus:border-cyan-500/60 focus:outline-none focus:ring-2 focus:ring-cyan-500/20"
-            />
-          </form>
+        <header className="sticky top-0 z-30 flex h-16 items-center justify-between gap-3 border-b border-slate-800/80 bg-[#0D1220] px-3 sm:px-6">
+          <SearchBox />
 
           <div className="flex items-center gap-2">
             {/* Notifications */}
@@ -221,48 +110,21 @@ export function AppShell() {
                   setNotifOpen((v) => !v);
                   setProfileOpen(false);
                 }}
-                className="relative rounded-lg border border-slate-800 bg-slate-900/60 p-2 text-slate-300 transition hover:border-cyan-500/40 hover:text-white"
-                aria-label="Notifications"
+                className="relative flex h-11 w-11 items-center justify-center rounded-lg border border-slate-800 bg-slate-900/60 text-slate-300 transition hover:border-cyan-500/40 hover:text-white"
+                aria-label={`Alerts (${alerts.length})`}
+                aria-expanded={notifOpen}
               >
-                <Bell className="h-4 w-4" />
-                {criticalCount > 0 && (
-                  <span className="absolute -right-1 -top-1 flex h-4 min-w-[16px] items-center justify-center rounded-full bg-red-500 px-1 text-[10px] font-bold text-white">
-                    {criticalCount > 9 ? '9+' : criticalCount}
-                  </span>
-                )}
+                <Bell className="h-5 w-5" />
+                {alerts.length > 0 && <span className="absolute right-2 top-2 h-2.5 w-2.5 rounded-full bg-red-500" />}
               </button>
               {notifOpen && (
-                <div className="absolute right-0 mt-2 w-80 rounded-xl border border-slate-700/80 bg-[#0D1220] p-3 shadow-2xl">
-                  <div className="mb-2 flex items-center justify-between">
-                    <span className="text-xs font-semibold text-slate-200">Recent Events</span>
-                    <Link
-                      to="/incidents"
-                      onClick={() => setNotifOpen(false)}
-                      className="text-[11px] text-cyan-400 hover:underline"
-                    >
-                      View incidents
+                <div className="absolute right-0 mt-2 w-[min(20rem,calc(100vw-1.5rem))] rounded-xl border border-slate-700 bg-[#0D1220] p-2 shadow-2xl">
+                  <p className="px-2 py-1.5 text-sm font-semibold text-slate-100">Recent warnings</p>
+                  {alerts.length === 0 ? <p className="px-2 pb-3 text-sm text-slate-400">Nothing dangerous found recently.</p> : alerts.map((a) => (
+                    <Link key={a.id} to={`/check/${a.id}`} onClick={() => setNotifOpen(false)} className="flex min-h-[48px] items-center justify-between gap-3 rounded-lg px-2 py-2 text-sm text-slate-200 hover:bg-slate-800">
+                      <span className="min-w-0 truncate">{titleOf(a)}</span><VerdictBadge level={levelOf(a)} />
                     </Link>
-                  </div>
-                  <div className="space-y-1.5">
-                    {recentAlerts.length === 0 ? (
-                      <p className="py-4 text-center text-xs text-slate-500">No recent alerts.</p>
-                    ) : (
-                      recentAlerts.map((ev) => (
-                        <div
-                          key={ev.id}
-                          className="rounded-lg border border-slate-800 bg-[#080B14]/70 px-2.5 py-2 text-xs"
-                        >
-                          <div className="flex items-center justify-between gap-2">
-                            <span className="truncate font-medium text-slate-200">{ev.analysis_type.toUpperCase()}</span>
-                            <span className={cn('rounded-full border px-2 py-0.5 text-[10px] uppercase', severityStyles(ev.severity))}>
-                              {ev.severity}
-                            </span>
-                          </div>
-                          <p className="mt-0.5 truncate text-[11px] text-slate-400">{ev.input_summary}</p>
-                        </div>
-                      ))
-                    )}
-                  </div>
+                  ))}
                 </div>
               )}
             </div>
@@ -274,17 +136,16 @@ export function AppShell() {
                   setProfileOpen((v) => !v);
                   setNotifOpen(false);
                 }}
-                className="flex items-center gap-2 rounded-lg border border-slate-800 bg-slate-900/60 px-2.5 py-1.5 text-left transition hover:border-cyan-500/40"
+                aria-label="Your account"
+                aria-expanded={profileOpen}
+                className="flex h-11 items-center gap-2 rounded-lg border border-slate-800 bg-slate-900/60 px-2.5 text-left transition hover:border-cyan-500/40"
               >
-                <div className="flex h-6 w-6 items-center justify-center rounded-full bg-gradient-to-br from-cyan-400 to-violet-500 text-[11px] font-bold text-slate-950">
+                <div className="flex h-6 w-6 items-center justify-center rounded-full bg-cyan-400 text-xs font-bold text-slate-950">
                   {(user?.full_name || 'U').charAt(0).toUpperCase()}
                 </div>
                 <div className="hidden leading-tight sm:block">
                   <div className="max-w-[130px] truncate text-xs font-medium text-slate-100">
                     {user?.full_name}
-                  </div>
-                  <div className="text-[10px] uppercase tracking-wider text-cyan-400">
-                    {user?.role}
                   </div>
                 </div>
               </button>
@@ -292,20 +153,20 @@ export function AppShell() {
                 <div className="absolute right-0 mt-2 w-56 rounded-xl border border-slate-700/80 bg-[#0D1220] p-2 shadow-2xl">
                   <div className="border-b border-slate-800 px-3 py-2">
                     <div className="truncate text-xs font-semibold text-slate-100">{user?.full_name}</div>
-                    <div className="truncate text-[11px] text-slate-400">{user?.email}</div>
+                    <div className="truncate text-xs text-slate-400">{user?.email}</div>
                   </div>
                   <Link
                     to="/settings"
                     onClick={() => setProfileOpen(false)}
-                    className="mt-1 flex items-center gap-2 rounded-lg px-3 py-2 text-xs text-slate-300 hover:bg-slate-800 hover:text-white"
+                    className="mt-1 flex items-center gap-2 rounded-lg min-h-[44px] px-3 text-sm text-slate-300 hover:bg-slate-800 hover:text-white"
                   >
                     <Settings className="h-3.5 w-3.5" /> Settings
                   </Link>
                   <button
                     onClick={handleSignOut}
-                    className="flex w-full items-center gap-2 rounded-lg px-3 py-2 text-xs text-rose-400 hover:bg-rose-500/10"
+                    className="flex w-full items-center gap-2 rounded-lg min-h-[44px] px-3 text-sm text-rose-300 hover:bg-rose-500/10"
                   >
-                    <LogOut className="h-3.5 w-3.5" /> Sign Out
+                    <LogOut className="h-3.5 w-3.5" /> Sign out
                   </button>
                 </div>
               )}
@@ -313,12 +174,26 @@ export function AppShell() {
           </div>
         </header>
 
-        <main className="flex-1 p-4 sm:p-6">
+        <main id="main" className="flex-1 p-4 pb-24 sm:p-6 lg:pb-6">
           <div className="mx-auto max-w-7xl">
-            <Outlet />
+            <Suspense fallback={<p className="py-10 text-center text-sm text-slate-400">Loading…</p>}>
+              <Outlet />
+            </Suspense>
           </div>
         </main>
       </div>
+
+      {/* Phone and tablet bar */}
+      <nav className="fixed inset-x-0 bottom-0 z-30 flex border-t border-slate-800 bg-[#0D1220] pb-[env(safe-area-inset-bottom)] lg:hidden" aria-label="Quick links">
+        {MAIN_NAV.filter((i) => ['/', '/history', '/copilot'].includes(i.to)).map(({ to, label, icon: Icon }) => (
+          <NavLink key={to} to={to} end={to === '/'} className={({ isActive }) => cn('flex min-h-[60px] flex-1 flex-col items-center justify-center gap-1 text-xs font-medium', isActive ? 'text-cyan-300' : 'text-slate-300')}>
+            <Icon className="h-5 w-5" aria-hidden /> {label}
+          </NavLink>
+        ))}
+        <button type="button" onClick={() => setMobileOpen(true)} className="flex min-h-[60px] flex-1 flex-col items-center justify-center gap-1 text-xs font-medium text-slate-300">
+          <Menu className="h-5 w-5" aria-hidden /> Menu
+        </button>
+      </nav>
     </div>
   );
 }

@@ -1,33 +1,32 @@
 {
-  "generated_at": "2026-12-26T18:03:54.023953+00:00",
+  "generated_at": "2026-12-27T16:53:22.177874+00:00",
   "hardware": {
-    "python": "3.14.7",
-    "platform": "Windows-11-10.0.26300-SP0",
-    "cuda_available": true,
-    "gpu_name": "NVIDIA GeForce RTX 3050 6GB Laptop GPU",
-    "torch_version": "2.14.1+cu126",
-    "gpu_vram_mb": 6143.5
+    "python": "3.13.18",
+    "platform": "Linux-6.18.44-fc-v5796-x86_64-with-glibc2.39",
+    "cuda_available": false,
+    "gpu_name": null,
+    "torch_version": "2.16.0+cu132"
   },
   "models": {
     "url_detector": {
       "model_name": "url_detector",
       "display_name": "XGBoost Phishing URL Detector",
-      "model_version": "1.1.0-debiased",
+      "model_version": "3.0.0",
       "status": "trained",
       "dataset_source": "https://archive.ics.uci.edu/static/public/967/phiusiil+phishing+url+dataset.zip",
-      "dataset_name": "UCI PhiUSIIL Phishing URL Dataset (ID 967)",
-      "dataset_license": "CC BY 4.0 (UCI Machine Learning Repository \u2014 PhiUSIIL Phishing URL Dataset, ID 967)",
+      "dataset_name": "UCI PhiUSIIL (ID 967) + Cisco Umbrella Top 1M + two Kaggle link collections",
+      "dataset_license": "PhiUSIIL: CC BY 4.0 (UCI, ID 967). Malicious URLs: CC0. Phishing Site URLs: Open Database License.",
       "raw_rows": 235795,
       "missing_values_dropped": 0,
       "duplicates_removed": 425,
-      "clean_rows_used": 235370,
-      "unique_hosts": 220086,
+      "clean_rows_used": 482532,
+      "unique_hosts": 219094,
       "class_distribution": {
-        "legitimate_0": 134850,
-        "phishing_1": 100520
+        "legitimate_0": 328998,
+        "phishing_1": 153534
       },
       "label_mapping_note": "Verified PhiUSIIL raw label mapping: raw 1=legitimate (HTTPS=1.000), raw 0=phishing (HTTPS=0.486). Inverted to LYNX standard: 1=phishing, 0=legitimate.",
-      "preprocessing": "Dropped all HTML/DOM/webpage-derived columns and URLSimilarityIndex to eliminate data leakage. Audited UCI PhiUSIIL collection bias (legitimate rows: 100% https://www., 0% path slashes) and switched to 22 debiased www-stripped canonical host lexical features for realistic out-of-distribution generalization.",
+      "preprocessing": "Host-only features split by the Public Suffix List; scheme, www. and path excluded because they encode how PhiUSIIL was collected. Popular real subdomains added as legitimate examples. One row per host, split by registrable domain so no domain appears in two splits.",
       "excluded_columns_count": 54,
       "training_configuration": {
         "n_estimators": 450,
@@ -35,54 +34,72 @@
         "learning_rate": 0.05,
         "subsample": 0.85,
         "colsample_bytree": 0.8,
-        "best_iteration": 442,
+        "best_iteration": 278,
         "tree_method": "hist",
         "eval_metric": "logloss",
         "random_state": 42
       },
       "splits": {
-        "train": 164759,
-        "val": 35305,
-        "test": 35306
+        "train": 341453,
+        "val": 69969,
+        "test": 71110
       },
       "validation_metrics": {
-        "accuracy": 0.848039,
-        "precision": 0.922121,
-        "recall": 0.703608,
-        "f1": 0.798179,
-        "roc_auc": 0.874433,
+        "accuracy": 0.806214,
+        "precision": 0.934373,
+        "recall": 0.421848,
+        "f1": 0.581267,
+        "roc_auc": 0.79788,
         "confusion_matrix": [
           [
-            19331,
-            896
+            46999,
+            661
           ],
           [
-            4469,
-            10609
+            12898,
+            9411
           ]
         ]
       },
       "test_metrics": {
-        "accuracy": 0.847788,
-        "precision": 0.92539,
-        "recall": 0.700027,
-        "f1": 0.797085,
-        "roc_auc": 0.87541,
+        "accuracy": 0.815103,
+        "precision": 0.953465,
+        "recall": 0.42951,
+        "f1": 0.592234,
+        "roc_auc": 0.814668,
         "confusion_matrix": [
           [
-            19377,
-            851
+            48414,
+            466
           ],
           [
-            4523,
-            10555
+            12682,
+            9548
           ]
         ]
       },
-      "ablation_without_is_https": {
-        "note": "Primary model uses debiased www-stripped canonical host features (removing is_https, has_www_prefix, slash_count, and path_length) after auditing PhiUSIIL collection bias (legit: 100% https://www., 0% path slashes). Earlier un-debiased run scored 0.9980 F1 on PhiUSIIL test but falsely flagged https://docs.python.org/... as 99.99% phishing.",
-        "undebiased_phiusiil_f1_reference": 0.99804,
-        "undebiased_ood_issue": "Memorized https://www. + zero path slash artifact"
+      "held_out_breakdown": {
+        "model_only": {
+          "phishing_caught": 0.5256,
+          "false_alarms_homepages": 0.0037,
+          "false_alarms_popular_subdomains": 0.02,
+          "kaggle_phishing_caught": 0.321,
+          "kaggle_false_alarms": 0.008
+        },
+        "model_plus_ownership_policy": {
+          "phishing_caught": 0.3369,
+          "false_alarms_homepages": 0.004,
+          "false_alarms_popular_subdomains": 0.0175,
+          "kaggle_phishing_caught": 0.3031,
+          "kaggle_false_alarms": 0.0065
+        },
+        "at_least_a_caution_shown": {
+          "phishing_caught": 0.6126,
+          "false_alarms_homepages": 0.0615,
+          "false_alarms_popular_subdomains": 0.0632,
+          "kaggle_phishing_caught": 0.4593,
+          "kaggle_false_alarms": 0.0425
+        }
       },
       "dataset_https_audit": {
         "legitimate_https_ratio": 1.0,
@@ -94,201 +111,328 @@
       },
       "top_features": [
         {
-          "feature": "dot_count",
-          "importance": 0.55993
+          "feature": "is_shared_hosting",
+          "importance": 0.282224
         },
         {
           "feature": "is_suspicious_tld",
-          "importance": 0.136018
-        },
-        {
-          "feature": "digit_count_domain",
-          "importance": 0.075156
-        },
-        {
-          "feature": "is_shortener",
-          "importance": 0.041336
-        },
-        {
-          "feature": "subdomain_count",
-          "importance": 0.036319
-        },
-        {
-          "feature": "tld_length",
-          "importance": 0.02824
-        },
-        {
-          "feature": "domain_length",
-          "importance": 0.020703
-        },
-        {
-          "feature": "digit_ratio_domain",
-          "importance": 0.018731
-        },
-        {
-          "feature": "suspicious_keyword_count",
-          "importance": 0.0143
-        },
-        {
-          "feature": "max_consecutive_digits",
-          "importance": 0.013265
+          "importance": 0.22094
         },
         {
           "feature": "is_common_tld",
-          "importance": 0.010955
+          "importance": 0.134066
         },
         {
-          "feature": "hyphen_count_domain",
-          "importance": 0.007789
+          "feature": "brand_embedded",
+          "importance": 0.071172
         },
         {
-          "feature": "char_continuation_rate",
-          "importance": 0.007566
+          "feature": "suffix_length",
+          "importance": 0.041204
         },
         {
-          "feature": "avg_subdomain_length",
-          "importance": 0.006834
+          "feature": "subdomain_digit_count",
+          "importance": 0.036729
         },
         {
-          "feature": "max_consecutive_hyphens",
-          "importance": 0.00567
+          "feature": "lure_word_count",
+          "importance": 0.034068
+        },
+        {
+          "feature": "sld_digit_count",
+          "importance": 0.026857
+        },
+        {
+          "feature": "subdomain_count",
+          "importance": 0.021396
+        },
+        {
+          "feature": "subdomain_hyphen_count",
+          "importance": 0.015371
+        },
+        {
+          "feature": "sld_max_digit_run",
+          "importance": 0.015187
+        },
+        {
+          "feature": "sld_length",
+          "importance": 0.011786
+        },
+        {
+          "feature": "sld_hyphen_count",
+          "importance": 0.011277
+        },
+        {
+          "feature": "brand_lookalike",
+          "importance": 0.011033
+        },
+        {
+          "feature": "suffix_label_count",
+          "importance": 0.010864
         }
       ],
-      "artifact_path": "C:\\Users\\jeffr\\OneDrive\\Desktop\\lynx ai cyber threat\\backend\\app\\ai\\url_detector\\model\\url_detector.joblib",
-      "feature_schema_path": "C:\\Users\\jeffr\\OneDrive\\Desktop\\lynx ai cyber threat\\backend\\app\\ai\\url_detector\\feature_schema.json",
-      "confusion_matrix_plot": "C:\\Users\\jeffr\\OneDrive\\Desktop\\lynx ai cyber threat\\backend\\reports\\url_detector_confusion_matrix.png",
+      "artifact_path": "app/ai/url_detector/model/url_detector.joblib",
+      "feature_schema_path": "app/ai/url_detector/feature_schema.json",
+      "confusion_matrix_plot": "reports/url_detector_confusion_matrix.png",
       "hardware": {
-        "platform": "Windows-11-10.0.26300-SP0",
+        "platform": "Linux-6.18.44-fc-v5796-x86_64-with-glibc2.39",
         "device": "CPU (XGBoost hist, all cores)"
       },
-      "training_duration_seconds": 20.55,
+      "training_duration_seconds": 86.24,
       "known_limitations": [
-        "UCI PhiUSIIL collection-bias audit: legitimate rows are 100.0% HTTPS, 100.0% www., and 0.0% contain path slashes. Removing those shortcut features lowers synthetic in-dataset F1 from 0.9980 to ~0.79 while dramatically improving real-world URL generalization.",
-        "Canonical host-only classification ignores malicious query/path lures on legitimate hosting platforms; combine with analyst lexical evidence and threat intelligence.",
-        "Raw XGBoost probability outputs are uncalibrated model scores, not guaranteed real-world likelihoods."
+        "About 30% of the phishing hosts in this dataset sit on free hosting (web.app, weebly...), where it has almost no legitimate examples. The model alone would condemn every such page, so the domain rules lower those to a caution unless there is other evidence. That costs recall and avoids flagging ordinary free websites.",
+        "Judges the hostname, not the page. A hacked but otherwise normal website looks normal to this model.",
+        "The false-alarm rate on popular subdomains uses the same source as the trusted list, so the 'model_plus_ownership_policy' figure for that row is optimistic; see 'model_only' for the raw rate.",
+        "Scores are uncalibrated and are not real-world probabilities."
       ],
       "reproduce_command": "python -m app.ai.url_detector.train",
-      "trained_at": "2026-12-26T18:03:35.297858+00:00",
+      "trained_at": "2026-12-27T16:20:30.386606+00:00",
       "model_loaded": true,
       "inference_verified": true,
       "smoke_tests": [
         {
           "url": "https://github.com/fastapi/fastapi",
           "prediction": "legitimate",
-          "risk_score": 19.79
+          "risk_score": 7.91
         },
         {
           "url": "https://www.wikipedia.org/wiki/Cybersecurity",
           "prediction": "legitimate",
-          "risk_score": 19.13
+          "risk_score": 8.0
         },
         {
           "url": "http://198.51.100.42/secure-login/verify-account.php",
           "prediction": "phishing",
-          "risk_score": 99.97
+          "risk_score": 99.3
         },
         {
           "url": "http://paypal-verify-account.top/login",
           "prediction": "phishing",
-          "risk_score": 99.89
+          "risk_score": 99.71
         }
       ]
     },
     "email_detector": {
       "model_name": "email_detector",
       "display_name": "DistilBERT Phishing Email Detector",
-      "model_version": "1.0.0",
+      "model_version": "3.0.0",
       "status": "trained",
       "base_model": "distilbert-base-uncased",
-      "dataset_source": "https://huggingface.co/datasets/drorrabin/phishing_emails-data",
-      "dataset_name": "drorrabin/phishing_emails-data",
-      "dataset_license": "See Hugging Face dataset card (drorrabin/phishing_emails-data)",
-      "raw_rows": 30651,
-      "duplicates_removed": 0,
-      "clean_rows_used": 16000,
+      "dataset_name": "Nazario, Nigerian Fraud, SpamAssassin, Enron, Ling, CEAS-08, Kaggle 300k collection + synthetic modern templates",
+      "dataset_source": "https://raw.githubusercontent.com/rokibulroni/Phishing-Email-Dataset/main",
+      "dataset_license": "Public research corpora; the compilation states no licence. Check before commercial use.",
+      "clean_rows_used": 13416,
       "class_distribution": {
-        "legitimate_0": 8792,
-        "phishing_1": 7208
+        "legitimate_0": 6600,
+        "phishing_1": 4719
       },
-      "label_mapping_note": "String labels mapped: {'phishing email': 1, 'safe email': 0}",
-      "preprocessing": "HTML entity unescaping, tag stripping, verbose routing-header removal, whitespace normalization, and SHA-256 normalized text deduplication prior to stratified splitting.",
+      "preprocessing": "Links and addresses masked, duplicates removed. Nazario phishing from 2020 onward is test-only.",
       "training_configuration": {
-        "epochs": 2,
+        "epochs": 1,
         "batch_size": 16,
-        "gradient_accumulation_steps": 2,
-        "effective_batch_size": 32,
-        "learning_rate": 2e-05,
-        "max_length": 256,
-        "fp16": true,
-        "random_state": 42
+        "learning_rate": 3e-05,
+        "max_length": 128,
+        "frozen_layers": 2,
+        "random_state": 42,
+        "started_from": "version 2.0.0 of this model, not the plain base model"
       },
       "splits": {
-        "train": 11200,
-        "val": 2400,
-        "test": 2400
-      },
-      "validation_metrics": {
-        "accuracy": 0.998333,
-        "precision": 0.99815,
-        "recall": 0.99815,
-        "f1": 0.99815,
-        "roc_auc": 0.999908,
-        "confusion_matrix": [
-          [
-            1317,
-            2
-          ],
-          [
-            2,
-            1079
-          ]
-        ]
+        "train": 11319,
+        "test": 2097
       },
       "test_metrics": {
-        "accuracy": 0.997917,
-        "precision": 0.997227,
-        "recall": 0.99815,
-        "f1": 0.997688,
-        "roc_auc": 0.999977,
+        "accuracy": 0.964235,
+        "precision": 0.976234,
+        "recall": 0.956132,
+        "f1": 0.966079,
+        "roc_auc": 0.989304,
         "confusion_matrix": [
           [
-            1316,
-            3
+            954,
+            26
           ],
           [
-            2,
-            1079
+            49,
+            1068
           ]
         ]
       },
-      "artifact_path": "C:\\Users\\jeffr\\OneDrive\\Desktop\\lynx ai cyber threat\\backend\\app\\ai\\email_detector\\model",
-      "confusion_matrix_plot": "C:\\Users\\jeffr\\OneDrive\\Desktop\\lynx ai cyber threat\\backend\\reports\\email_detector_confusion_matrix.png",
-      "hardware": {
-        "platform": "Windows-11-10.0.26300-SP0",
-        "device": "NVIDIA GeForce RTX 3050 6GB Laptop GPU",
-        "cuda": true
+      "test_by_source": {
+        "CEAS_08": {
+          "legitimate_wrongly_flagged": {
+            "rate": 0.05,
+            "emails": 140
+          },
+          "malicious_caught": {
+            "rate": 0.9875,
+            "emails": 80
+          }
+        },
+        "Enron": {
+          "legitimate_wrongly_flagged": {
+            "rate": 0.0333,
+            "emails": 180
+          },
+          "malicious_caught": {
+            "rate": 0.9667,
+            "emails": 60
+          }
+        },
+        "Kaggle collection": {
+          "legitimate_wrongly_flagged": {
+            "rate": 0.02,
+            "emails": 400
+          },
+          "malicious_caught": {
+            "rate": 0.91,
+            "emails": 400
+          }
+        },
+        "Ling": {
+          "legitimate_wrongly_flagged": {
+            "rate": 0.025,
+            "emails": 80
+          },
+          "malicious_caught": {
+            "rate": 0.95,
+            "emails": 20
+          }
+        },
+        "Nazario": {
+          "malicious_caught": {
+            "rate": 0.9832,
+            "emails": 417
+          }
+        },
+        "Nigerian_Fraud": {
+          "malicious_caught": {
+            "rate": 1.0,
+            "emails": 80
+          }
+        },
+        "SpamAssasin": {
+          "legitimate_wrongly_flagged": {
+            "rate": 0.0167,
+            "emails": 180
+          },
+          "malicious_caught": {
+            "rate": 0.9667,
+            "emails": 60
+          }
+        }
       },
-      "training_duration_seconds": 301.31,
+      "previous_version_on_same_test": {
+        "overall": {
+          "accuracy": 0.900334,
+          "precision": 0.864366,
+          "recall": 0.96419,
+          "f1": 0.911553,
+          "roc_auc": 0.952744,
+          "confusion_matrix": [
+            [
+              811,
+              169
+            ],
+            [
+              40,
+              1077
+            ]
+          ]
+        },
+        "by_source": {
+          "CEAS_08": {
+            "legitimate_wrongly_flagged": {
+              "rate": 0.0357,
+              "emails": 140
+            },
+            "malicious_caught": {
+              "rate": 0.9625,
+              "emails": 80
+            }
+          },
+          "Enron": {
+            "legitimate_wrongly_flagged": {
+              "rate": 0.0333,
+              "emails": 180
+            },
+            "malicious_caught": {
+              "rate": 0.9,
+              "emails": 60
+            }
+          },
+          "Kaggle collection": {
+            "legitimate_wrongly_flagged": {
+              "rate": 0.3825,
+              "emails": 400
+            },
+            "malicious_caught": {
+              "rate": 0.96,
+              "emails": 400
+            }
+          },
+          "Ling": {
+            "legitimate_wrongly_flagged": {
+              "rate": 0.025,
+              "emails": 80
+            },
+            "malicious_caught": {
+              "rate": 0.9,
+              "emails": 20
+            }
+          },
+          "Nazario": {
+            "malicious_caught": {
+              "rate": 0.976,
+              "emails": 417
+            }
+          },
+          "Nigerian_Fraud": {
+            "malicious_caught": {
+              "rate": 1.0,
+              "emails": 80
+            }
+          },
+          "SpamAssasin": {
+            "legitimate_wrongly_flagged": {
+              "rate": 0.0167,
+              "emails": 180
+            },
+            "malicious_caught": {
+              "rate": 0.95,
+              "emails": 60
+            }
+          }
+        }
+      },
+      "artifact_path": "app/ai/email_detector/model",
+      "hardware": {
+        "platform": "Linux-6.18.44-fc-v5796-x86_64-with-glibc2.39",
+        "device": "cpu"
+      },
+      "training_duration_seconds": 1470.0,
+      "decision_threshold": 0.4,
       "known_limitations": [
-        "Urgent or security-related language in legitimate emails can trigger false positives; combine NLP scores with URL and sender signals.",
-        "Inputs longer than 256 tokens are truncated during classification.",
-        "Model probabilities are raw softmax outputs and not guaranteed calibrated across all organizational email corpora.",
-        "Stratified sample of 16,000 unique emails used for resource-aware fine-tuning."
+        "The cut-off was chosen on this same test data, so these figures are slightly optimistic.",
+        "Nazario training and test mail share one collector, which also makes that figure optimistic.",
+        "'phishing' here also covers scam and junk mail, because most public corpora label them together.",
+        "Modern fraud types are represented mainly by synthetic templates, which are not part of the test figures.",
+        "Only the first 128 tokens are read. English only.",
+        "Scores are uncalibrated and are not real-world probabilities."
       ],
-      "reproduce_command": "python -m app.ai.email_detector.train",
-      "trained_at": "2026-12-26T17:57:46.913834+00:00",
+      "reproduce_command": "python -m app.ai.email_detector.train --init-from <folder with version 2.0.0> --epochs 1",
+      "trained_at": "2026-12-27T16:45:23.602378+00:00",
       "model_loaded": true,
       "inference_verified": true,
       "smoke_tests": [
         {
           "subject": "Quarterly planning sync",
           "prediction": "legitimate",
-          "risk_score": 5.9
+          "risk_score": 2.23
         },
         {
           "subject": "URGENT: Verify your account now",
           "prediction": "phishing",
-          "risk_score": 97.91
+          "risk_score": 99.03
         }
       ]
     },
@@ -418,6 +562,545 @@
           "sample": "auth_burst",
           "prediction": "anomalous",
           "anomaly_score": 81.62
+        }
+      ]
+    },
+    "log_detector": {
+      "formats": {
+        "nsl_kdd": {
+          "dataset": "NSL-KDD (official KDDTest+)",
+          "splits": {
+            "train": 107077,
+            "val": 18896,
+            "test": 22544
+          },
+          "rows_by_type": {
+            "brute_force": 1284,
+            "dos": 53387,
+            "intrusion": 2715,
+            "normal": 77054,
+            "scan": 14077
+          },
+          "threshold": 0.2,
+          "test_metrics": {
+            "accuracy": 0.8184,
+            "precision": 0.9675,
+            "recall": 0.7046,
+            "f1": 0.8154,
+            "roc_auc": 0.9674,
+            "false_alarm_rate": 0.0313,
+            "confusion_matrix": [
+              [
+                9407,
+                304
+              ],
+              [
+                3791,
+                9042
+              ]
+            ],
+            "caught_by_type": {
+              "brute_force": {
+                "rate": 0.0,
+                "rows": 1231
+              },
+              "dos": {
+                "rate": 0.8747,
+                "rows": 7460
+              },
+              "intrusion": {
+                "rate": 0.2824,
+                "rows": 1721
+              },
+              "scan": {
+                "rate": 0.8389,
+                "rows": 2421
+              }
+            }
+          },
+          "known_limitations": [
+            "Traffic from 1998. Useful for coursework files in this format, not for today's networks.",
+            "The official test file contains 17 attacks that are absent from training; many are missed."
+          ],
+          "training_seconds": 136.7,
+          "attacks_never_seen_in_training_caught": 0.4677
+        },
+        "unsw_flow": {
+          "dataset": "UNSW-NB15 (official training and test files)",
+          "splits": {
+            "train": 149039,
+            "val": 26302,
+            "test": 73790
+          },
+          "rows_by_type": {
+            "dos": 16353,
+            "intrusion": 107236,
+            "malware": 174,
+            "normal": 93000,
+            "scan": 40910
+          },
+          "threshold": 0.9071000218391418,
+          "test_metrics": {
+            "accuracy": 0.9169,
+            "precision": 0.95,
+            "recall": 0.8865,
+            "f1": 0.9171,
+            "roc_auc": 0.9772,
+            "false_alarm_rate": 0.0503,
+            "confusion_matrix": [
+              [
+                33741,
+                1786
+              ],
+              [
+                4343,
+                33920
+              ]
+            ],
+            "caught_by_type": {
+              "dos": {
+                "rate": 0.952,
+                "rows": 2085
+              },
+              "intrusion": {
+                "rate": 0.9787,
+                "rows": 27423
+              },
+              "malware": {
+                "rate": 0.8864,
+                "rows": 44
+              },
+              "scan": {
+                "rate": 0.5805,
+                "rows": 8711
+              }
+            }
+          },
+          "known_limitations": [
+            "Laboratory traffic from 2015.",
+            "The official test file is not like the training file, so false alarms are much higher there than in training."
+          ],
+          "training_seconds": 161.6,
+          "test_rows_removed_because_also_in_training": 8542
+        },
+        "memory_scan": {
+          "dataset": "CIC-MalMem-2022",
+          "splits": {
+            "train": 40789,
+            "val": 8884,
+            "test": 8389
+          },
+          "rows_by_type": {
+            "normal": 29231,
+            "ransomware": 9529,
+            "spyware": 9815,
+            "trojan": 9487
+          },
+          "threshold": 0.2,
+          "test_metrics": {
+            "accuracy": 0.9998,
+            "precision": 0.9995,
+            "recall": 1.0,
+            "f1": 0.9998,
+            "roc_auc": 1.0,
+            "false_alarm_rate": 0.0005,
+            "confusion_matrix": [
+              [
+                3998,
+                2
+              ],
+              [
+                0,
+                4389
+              ]
+            ],
+            "caught_by_type": {
+              "ransomware": {
+                "rate": 1.0,
+                "rows": 1435
+              },
+              "spyware": {
+                "rate": 1.0,
+                "rows": 1595
+              },
+              "trojan": {
+                "rate": 1.0,
+                "rows": 1359
+              }
+            }
+          },
+          "known_limitations": [
+            "Needs a table made by VolMemLyzer from a memory dump; it does not read programs or dumps directly.",
+            "All ordinary scans come from a small number of similar virtual machines, so results on real computers will be worse.",
+            "The kind of malware shown is a rough guess."
+          ],
+          "training_seconds": 1.5,
+          "caught_when_that_malware_family_was_left_out_of_training": {
+            "180solutions": 1.0,
+            "Ako": 1.0,
+            "CWS": 0.9985,
+            "Conti": 1.0,
+            "Emotet": 1.0,
+            "Gator": 1.0,
+            "Maze": 1.0,
+            "Pysa": 1.0,
+            "Reconyc": 0.993,
+            "Refroso": 1.0,
+            "Scar": 1.0,
+            "Shade": 1.0,
+            "TIBS": 1.0,
+            "Transponder": 0.9751,
+            "Zeus": 1.0
+          }
+        },
+        "android_app": {
+          "dataset": "Drebin-215",
+          "splits": {
+            "train": 5099,
+            "val": 1047,
+            "test": 1112
+          },
+          "rows_by_type": {
+            "malware": 1721,
+            "normal": 5537
+          },
+          "threshold": 0.6243000030517578,
+          "test_metrics": {
+            "accuracy": 0.9694,
+            "precision": 0.956,
+            "recall": 0.9122,
+            "f1": 0.9336,
+            "roc_auc": 0.9921,
+            "false_alarm_rate": 0.0129,
+            "confusion_matrix": [
+              [
+                839,
+                11
+              ],
+              [
+                23,
+                239
+              ]
+            ],
+            "caught_by_type": {
+              "malware": {
+                "rate": 0.9122,
+                "rows": 262
+              }
+            }
+          },
+          "known_limitations": [
+            "Apps from 2010 to 2012; newer malware is not represented.",
+            "Needs a table of app features; it does not open APK files."
+          ],
+          "training_seconds": 0.4,
+          "duplicates_removed": 7778
+        },
+        "host_log": {
+          "dataset": "BETH (real servers, attacked in 2021)",
+          "splits": {
+            "train": 763144,
+            "val": 188967,
+            "test": 188967
+          },
+          "rows_by_type": {
+            "normal": 30535,
+            "unusual": 158432
+          },
+          "threshold": 0.6964766805253957,
+          "test_metrics": {
+            "accuracy": 0.9102,
+            "precision": 0.9706,
+            "recall": 0.9209,
+            "f1": 0.9451,
+            "roc_auc": 0.9371,
+            "false_alarm_rate": 0.1449,
+            "confusion_matrix": [
+              [
+                26109,
+                4426
+              ],
+              [
+                12537,
+                145895
+              ]
+            ],
+            "caught_by_type": {
+              "unusual": {
+                "rate": 0.9209,
+                "rows": 158432
+              }
+            }
+          },
+          "known_limitations": [
+            "Flags activity that is unlike the training servers. Unusual is not the same as harmful.",
+            "The test file contains one main attack, so the catch rate says little about other attacks."
+          ],
+          "training_seconds": 4.4
+        },
+        "web": {
+          "dataset": "Two SQL injection collections, one XSS collection, ordinary web addresses",
+          "splits": {
+            "train": 78310,
+            "val": 16518,
+            "test": 16359
+          },
+          "rows_by_type": {
+            "normal": 94375,
+            "sqli": 9525,
+            "xss": 7287
+          },
+          "threshold": 0.2989000082015991,
+          "test_metrics": {
+            "accuracy": 0.998,
+            "precision": 0.9918,
+            "recall": 0.995,
+            "f1": 0.9934,
+            "roc_auc": 0.999,
+            "false_alarm_rate": 0.0014,
+            "confusion_matrix": [
+              [
+                13920,
+                20
+              ],
+              [
+                12,
+                2407
+              ]
+            ],
+            "caught_by_type": {
+              "sqli": {
+                "rate": 0.9932,
+                "rows": 1324
+              },
+              "xss": {
+                "rate": 0.9973,
+                "rows": 1095
+              }
+            }
+          },
+          "known_limitations": [
+            "Knows SQL injection and script injection only, not other attacks on websites.",
+            "Shows that an attack was tried, not that it worked."
+          ],
+          "training_seconds": 25.2,
+          "false_alarms_by_source": {
+            "sql": 0.00246,
+            "web address": 0.00043,
+            "xss": 0.01198
+          }
+        },
+        "cic_flow": {
+          "dataset": "CIC-IDS2017 + corrected CIC-IDS2017 + CSE-CIC-IDS2018",
+          "splits": {
+            "train": 506088,
+            "val": 122523,
+            "test": 346601
+          },
+          "rows_by_type": {
+            "botnet": 13202,
+            "brute_force": 38768,
+            "ddos": 66000,
+            "dos": 88507,
+            "intrusion": 383,
+            "normal": 1961822,
+            "scan": 159888,
+            "web": 2567
+          },
+          "threshold": 0.2,
+          "test_metrics": {
+            "accuracy": 0.9975,
+            "precision": 0.987,
+            "recall": 0.9965,
+            "f1": 0.9918,
+            "roc_auc": 0.9996,
+            "false_alarm_rate": 0.0023,
+            "confusion_matrix": [
+              [
+                293225,
+                690
+              ],
+              [
+                183,
+                52503
+              ]
+            ],
+            "caught_by_type": {
+              "botnet": {
+                "rate": 0.9994,
+                "rows": 1715
+              },
+              "brute_force": {
+                "rate": 0.9998,
+                "rows": 4863
+              },
+              "ddos": {
+                "rate": 1.0,
+                "rows": 9175
+              },
+              "dos": {
+                "rate": 0.9997,
+                "rows": 11506
+              },
+              "intrusion": {
+                "rate": 0.1683,
+                "rows": 208
+              },
+              "scan": {
+                "rate": 0.9999,
+                "rows": 24871
+              },
+              "web": {
+                "rate": 0.9943,
+                "rows": 348
+              }
+            }
+          },
+          "known_limitations": [
+            "Both networks are laboratory set-ups. On a network it has not seen, expect results closer to the 'trained on 2018, tested on 2017' figures than to the main test figures."
+          ],
+          "training_seconds": 49.8,
+          "trained_on_2018_tested_on_2017_network": {
+            "accuracy": 0.7877,
+            "precision": 0.9851,
+            "recall": 0.6885,
+            "f1": 0.8105,
+            "roc_auc": 0.9711,
+            "false_alarm_rate": 0.0202,
+            "confusion_matrix": [
+              [
+                63879,
+                1315
+              ],
+              [
+                39349,
+                86956
+              ]
+            ],
+            "caught_by_type": {
+              "botnet": {
+                "rate": 0.0082,
+                "rows": 736
+              },
+              "brute_force": {
+                "rate": 0.4218,
+                "rows": 6933
+              },
+              "ddos": {
+                "rate": 0.6451,
+                "rows": 15000
+              },
+              "dos": {
+                "rate": 0.6645,
+                "rows": 13501
+              },
+              "intrusion": {
+                "rate": 0.5532,
+                "rows": 47
+              },
+              "scan": {
+                "rate": 0.7252,
+                "rows": 89984
+              },
+              "web": {
+                "rate": 0.9712,
+                "rows": 104
+              }
+            }
+          }
+        },
+        "iot_flow": {
+          "dataset": "CIC-IoT2023",
+          "splits": {
+            "train": 409428,
+            "val": 85790,
+            "test": 285156
+          },
+          "rows_by_type": {
+            "botnet": 114000,
+            "brute_force": 6000,
+            "ddos": 1180500,
+            "dos": 271500,
+            "intrusion": 3218,
+            "normal": 144000,
+            "scan": 92262,
+            "spoofing": 66000,
+            "web": 21611
+          },
+          "threshold": 0.9537000060081482,
+          "test_metrics": {
+            "accuracy": 0.9536,
+            "precision": 0.9993,
+            "recall": 0.9507,
+            "f1": 0.9744,
+            "roc_auc": 0.9926,
+            "false_alarm_rate": 0.0081,
+            "confusion_matrix": [
+              [
+                20363,
+                166
+              ],
+              [
+                13052,
+                251575
+              ]
+            ],
+            "caught_by_type": {
+              "botnet": {
+                "rate": 1.0,
+                "rows": 16806
+              },
+              "brute_force": {
+                "rate": 0.4425,
+                "rows": 1139
+              },
+              "ddos": {
+                "rate": 0.9999,
+                "rows": 179051
+              },
+              "dos": {
+                "rate": 1.0,
+                "rows": 41318
+              },
+              "scan": {
+                "rate": 0.3564,
+                "rows": 14370
+              },
+              "spoofing": {
+                "rate": 0.7991,
+                "rows": 10282
+              },
+              "web": {
+                "rate": 0.3474,
+                "rows": 1661
+              }
+            }
+          },
+          "known_limitations": [
+            "Recorded in one laboratory with 105 smart devices.",
+            "Attacks that look like ordinary browsing (web attacks, password guessing, spoofing) are caught far less often than floods."
+          ],
+          "training_seconds": 46.6
+        }
+      },
+      "model_name": "log_detector",
+      "display_name": "Log and file checkers",
+      "model_version": "1.0.0",
+      "status": "trained",
+      "trained_at": "2026-12-27T16:28:29.242933+00:00",
+      "reproduce_command": "python -m app.ai.log_detector.train",
+      "model_loaded": true,
+      "inference_verified": true,
+      "smoke_tests": [
+        {
+          "sample": "ordinary_requests",
+          "prediction": "no_attack_found",
+          "risk_score": 5.0
+        },
+        {
+          "sample": "database_attack",
+          "prediction": "sqli",
+          "risk_score": 95.0
         }
       ]
     }

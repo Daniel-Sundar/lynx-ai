@@ -18,6 +18,12 @@ from app.ai.anomaly_detector.preprocess import (
 DEFAULT_ARTIFACT_PATH = Path(__file__).resolve().parent / "model" / "anomaly_detector.joblib"
 
 
+# One extreme value is enough to deserve attention, even if everything else looks normal.
+# Isolation Forest averages over features, so on its own it misses e.g. a 5 GB daytime transfer.
+EXTREME_FEATURES = ("failed_login_count", "bytes_transferred_mb", "access_frequency_per_hour", "unique_resources_accessed")
+MIN_REFERENCE = {"failed_login_count": 3.0}
+
+
 class AnomalyDetectorService:
     def __init__(self, artifact_path: Path = DEFAULT_ARTIFACT_PATH) -> None:
         self.artifact_path = artifact_path
@@ -87,6 +93,20 @@ class AnomalyDetectorService:
         deviations.sort(key=lambda d: abs(d["z_score"]), reverse=True)
         return deviations
 
+    def _extreme_value_score(self, event: dict[str, Any]) -> tuple[float, str | None]:
+        """Score the most extreme single feature by how far it is above the normal maximum (p99)."""
+        best: tuple[float, str | None] = (0.0, None)
+        for field in EXTREME_FEATURES:
+            stats = self.baseline_stats.get(field)
+            if not stats:
+                continue
+            reference = max(MIN_REFERENCE.get(field, 1.0), stats.get("p99", stats["mean"]))
+            ratio = float(event.get(field, 0.0)) / reference
+            score = 90.0 if ratio >= 10 else 78.0 if ratio >= 5 else 60.0 if ratio >= 3 else 0.0
+            if score > best[0]:
+                best = (score, field)
+        return best
+
     def predict(self, event: dict[str, Any]) -> dict[str, Any]:
         feats = extract_behavior_features(event)
         now_iso = datetime.now(timezone.utc).isoformat()
@@ -121,6 +141,13 @@ class AnomalyDetectorService:
         is_anomaly = raw_pred == -1
         anomaly_score = self._normalize_score(raw_score)
         deviations = self._unusual_features(event)
+        extreme_score, extreme_field = self._extreme_value_score(event)
+        only_time_is_odd = bool(deviations) and all(d["feature"] == "hour_of_day" for d in deviations)
+        if extreme_field:
+            is_anomaly, anomaly_score = True, max(anomaly_score, extreme_score)
+        elif only_time_is_odd:
+            # Working late is not an attack by itself.
+            is_anomaly, anomaly_score = False, min(anomaly_score, 40.0)
 
         evidence = [
             {

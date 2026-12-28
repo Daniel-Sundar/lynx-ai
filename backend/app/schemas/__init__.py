@@ -3,9 +3,11 @@
 from __future__ import annotations
 
 from datetime import datetime
-from typing import Any, Literal
+from typing import Literal
 
-from pydantic import BaseModel, ConfigDict, EmailStr, Field
+from pydantic import BaseModel, ConfigDict, EmailStr, Field, model_validator
+
+from app.core.passwords import check_password_strength
 
 
 # -------------------- Auth & Users --------------------
@@ -13,8 +15,19 @@ from pydantic import BaseModel, ConfigDict, EmailStr, Field
 class RegisterRequest(BaseModel):
     email: EmailStr
     full_name: str = Field(min_length=2, max_length=120)
-    password: str = Field(min_length=8, max_length=128)
+    password: str = Field(min_length=10, max_length=128)
     department: str = Field(default="Security Operations", max_length=100)
+
+
+    @model_validator(mode="after")
+    def _strong_password(self) -> RegisterRequest:
+        check_password_strength(self.password, self.email, self.full_name)
+        return self
+
+
+class AdminUserUpdate(BaseModel):
+    role: Literal["admin", "analyst", "viewer"] | None = None
+    is_active: bool | None = None
 
 
 class LoginRequest(BaseModel):

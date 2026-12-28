@@ -45,8 +45,12 @@ export function statusStyles(status?: string): string {
     case 'investigating':
     case 'reviewing':
       return 'bg-violet-500/15 text-violet-300 border-violet-500/35';
+    case 'active':
+      return 'bg-red-500/15 text-red-300 border-red-500/35';
+    case 'proposed':
     case 'contained':
       return 'bg-amber-500/15 text-amber-300 border-amber-500/35';
+    case 'success':
     case 'resolved':
     case 'loaded':
     case 'trained':

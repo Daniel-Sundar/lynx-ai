@@ -13,6 +13,7 @@ if str(BACKEND_ROOT) not in sys.path:
 
 from app.ai.anomaly_detector.evaluate import evaluate_saved_anomaly_model
 from app.ai.email_detector.evaluate import evaluate_saved_email_model
+from app.ai.log_detector.evaluate import evaluate_saved_log_model
 from app.ai.train_all import _check_hardware, _render_markdown
 from app.ai.url_detector.evaluate import evaluate_saved_url_model
 
@@ -26,6 +27,7 @@ def main() -> None:
         "url_detector": evaluate_saved_url_model,
         "email_detector": evaluate_saved_email_model,
         "anomaly_detector": evaluate_saved_anomaly_model,
+        "log_detector": evaluate_saved_log_model,
     }
     models = {}
     for key, ev_fn in evaluators.items():

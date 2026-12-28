@@ -10,7 +10,9 @@ from fastapi import Request, Response
 from fastapi.responses import JSONResponse
 from starlette.middleware.base import BaseHTTPMiddleware
 
+from app.core.client_ip import client_ip
 from app.core.config import get_settings
+from app.core.security import decode_token
 
 
 class SlidingWindowLimiter:
@@ -40,6 +42,17 @@ class SlidingWindowLimiter:
 limiter = SlidingWindowLimiter()
 
 
+def _caller(request: Request) -> str:
+    """Signed-in people get their own allowance, so a school or office behind one address does not share one."""
+    scheme, _, token = request.headers.get("authorization", "").partition(" ")
+    if scheme.lower() == "bearer" and token:
+        try:
+            return f"user:{decode_token(token)['sub']}"
+        except ValueError:
+            pass  # a bad token counts against the address, so made-up tokens gain nothing
+    return client_ip(request) or "unknown"
+
+
 class RateLimitMiddleware(BaseHTTPMiddleware):
     async def dispatch(self, request: Request, call_next) -> Response:
         path = request.url.path
@@ -47,17 +60,16 @@ class RateLimitMiddleware(BaseHTTPMiddleware):
             return await call_next(request)
 
         settings = get_settings()
-        client_ip = request.client.host if request.client else "unknown"
         is_auth = path.startswith("/api/v1/auth/login") or path.startswith("/api/v1/auth/register")
         limit = settings.auth_rate_limit_per_minute if is_auth else settings.rate_limit_per_minute
-        bucket_key = f"{client_ip}:{'auth' if is_auth else 'api'}"
+        bucket_key = f"{client_ip(request) or 'unknown'}:auth" if is_auth else f"{_caller(request)}:api"
 
         allowed, retry_after = limiter.allow(bucket_key, limit=limit, window_seconds=60.0)
         if not allowed:
             return JSONResponse(
                 status_code=429,
                 content={
-                    "detail": "Rate limit exceeded. Please wait before retrying.",
+                    "detail": "Too many requests in a short time. Please wait a minute and try again.",
                     "error_code": "RATE_LIMITED",
                     "retry_after_seconds": retry_after,
                 },

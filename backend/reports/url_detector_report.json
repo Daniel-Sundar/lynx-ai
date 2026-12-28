@@ -1,22 +1,22 @@
 {
   "model_name": "url_detector",
   "display_name": "XGBoost Phishing URL Detector",
-  "model_version": "1.1.0-debiased",
+  "model_version": "3.0.0",
   "status": "trained",
   "dataset_source": "https://archive.ics.uci.edu/static/public/967/phiusiil+phishing+url+dataset.zip",
-  "dataset_name": "UCI PhiUSIIL Phishing URL Dataset (ID 967)",
-  "dataset_license": "CC BY 4.0 (UCI Machine Learning Repository \u2014 PhiUSIIL Phishing URL Dataset, ID 967)",
+  "dataset_name": "UCI PhiUSIIL (ID 967) + Cisco Umbrella Top 1M + two Kaggle link collections",
+  "dataset_license": "PhiUSIIL: CC BY 4.0 (UCI, ID 967). Malicious URLs: CC0. Phishing Site URLs: Open Database License.",
   "raw_rows": 235795,
   "missing_values_dropped": 0,
   "duplicates_removed": 425,
-  "clean_rows_used": 235370,
-  "unique_hosts": 220086,
+  "clean_rows_used": 482532,
+  "unique_hosts": 219094,
   "class_distribution": {
-    "legitimate_0": 134850,
-    "phishing_1": 100520
+    "legitimate_0": 328998,
+    "phishing_1": 153534
   },
   "label_mapping_note": "Verified PhiUSIIL raw label mapping: raw 1=legitimate (HTTPS=1.000), raw 0=phishing (HTTPS=0.486). Inverted to LYNX standard: 1=phishing, 0=legitimate.",
-  "preprocessing": "Dropped all HTML/DOM/webpage-derived columns and URLSimilarityIndex to eliminate data leakage. Audited UCI PhiUSIIL collection bias (legitimate rows: 100% https://www., 0% path slashes) and switched to 22 debiased www-stripped canonical host lexical features for realistic out-of-distribution generalization.",
+  "preprocessing": "Host-only features split by the Public Suffix List; scheme, www. and path excluded because they encode how PhiUSIIL was collected. Popular real subdomains added as legitimate examples. One row per host, split by registrable domain so no domain appears in two splits.",
   "excluded_columns_count": 54,
   "training_configuration": {
     "n_estimators": 450,
@@ -24,54 +24,72 @@
     "learning_rate": 0.05,
     "subsample": 0.85,
     "colsample_bytree": 0.8,
-    "best_iteration": 442,
+    "best_iteration": 278,
     "tree_method": "hist",
     "eval_metric": "logloss",
     "random_state": 42
   },
   "splits": {
-    "train": 164759,
-    "val": 35305,
-    "test": 35306
+    "train": 341453,
+    "val": 69969,
+    "test": 71110
   },
   "validation_metrics": {
-    "accuracy": 0.848039,
-    "precision": 0.922121,
-    "recall": 0.703608,
-    "f1": 0.798179,
-    "roc_auc": 0.874433,
+    "accuracy": 0.806214,
+    "precision": 0.934373,
+    "recall": 0.421848,
+    "f1": 0.581267,
+    "roc_auc": 0.79788,
     "confusion_matrix": [
       [
-        19331,
-        896
+        46999,
+        661
       ],
       [
-        4469,
-        10609
+        12898,
+        9411
       ]
     ]
   },
   "test_metrics": {
-    "accuracy": 0.847788,
-    "precision": 0.92539,
-    "recall": 0.700027,
-    "f1": 0.797085,
-    "roc_auc": 0.87541,
+    "accuracy": 0.815103,
+    "precision": 0.953465,
+    "recall": 0.42951,
+    "f1": 0.592234,
+    "roc_auc": 0.814668,
     "confusion_matrix": [
       [
-        19377,
-        851
+        48414,
+        466
       ],
       [
-        4523,
-        10555
+        12682,
+        9548
       ]
     ]
   },
-  "ablation_without_is_https": {
-    "note": "Primary model uses debiased www-stripped canonical host features (removing is_https, has_www_prefix, slash_count, and path_length) after auditing PhiUSIIL collection bias (legit: 100% https://www., 0% path slashes). Earlier un-debiased run scored 0.9980 F1 on PhiUSIIL test but falsely flagged https://docs.python.org/... as 99.99% phishing.",
-    "undebiased_phiusiil_f1_reference": 0.99804,
-    "undebiased_ood_issue": "Memorized https://www. + zero path slash artifact"
+  "held_out_breakdown": {
+    "model_only": {
+      "phishing_caught": 0.5256,
+      "false_alarms_homepages": 0.0037,
+      "false_alarms_popular_subdomains": 0.02,
+      "kaggle_phishing_caught": 0.321,
+      "kaggle_false_alarms": 0.008
+    },
+    "model_plus_ownership_policy": {
+      "phishing_caught": 0.3369,
+      "false_alarms_homepages": 0.004,
+      "false_alarms_popular_subdomains": 0.0175,
+      "kaggle_phishing_caught": 0.3031,
+      "kaggle_false_alarms": 0.0065
+    },
+    "at_least_a_caution_shown": {
+      "phishing_caught": 0.6126,
+      "false_alarms_homepages": 0.0615,
+      "false_alarms_popular_subdomains": 0.0632,
+      "kaggle_phishing_caught": 0.4593,
+      "kaggle_false_alarms": 0.0425
+    }
   },
   "dataset_https_audit": {
     "legitimate_https_ratio": 1.0,
@@ -83,79 +101,80 @@
   },
   "top_features": [
     {
-      "feature": "dot_count",
-      "importance": 0.55993
+      "feature": "is_shared_hosting",
+      "importance": 0.282224
     },
     {
       "feature": "is_suspicious_tld",
-      "importance": 0.136018
-    },
-    {
-      "feature": "digit_count_domain",
-      "importance": 0.075156
-    },
-    {
-      "feature": "is_shortener",
-      "importance": 0.041336
-    },
-    {
-      "feature": "subdomain_count",
-      "importance": 0.036319
-    },
-    {
-      "feature": "tld_length",
-      "importance": 0.02824
-    },
-    {
-      "feature": "domain_length",
-      "importance": 0.020703
-    },
-    {
-      "feature": "digit_ratio_domain",
-      "importance": 0.018731
-    },
-    {
-      "feature": "suspicious_keyword_count",
-      "importance": 0.0143
-    },
-    {
-      "feature": "max_consecutive_digits",
-      "importance": 0.013265
+      "importance": 0.22094
     },
     {
       "feature": "is_common_tld",
-      "importance": 0.010955
+      "importance": 0.134066
     },
     {
-      "feature": "hyphen_count_domain",
-      "importance": 0.007789
+      "feature": "brand_embedded",
+      "importance": 0.071172
     },
     {
-      "feature": "char_continuation_rate",
-      "importance": 0.007566
+      "feature": "suffix_length",
+      "importance": 0.041204
     },
     {
-      "feature": "avg_subdomain_length",
-      "importance": 0.006834
+      "feature": "subdomain_digit_count",
+      "importance": 0.036729
     },
     {
-      "feature": "max_consecutive_hyphens",
-      "importance": 0.00567
+      "feature": "lure_word_count",
+      "importance": 0.034068
+    },
+    {
+      "feature": "sld_digit_count",
+      "importance": 0.026857
+    },
+    {
+      "feature": "subdomain_count",
+      "importance": 0.021396
+    },
+    {
+      "feature": "subdomain_hyphen_count",
+      "importance": 0.015371
+    },
+    {
+      "feature": "sld_max_digit_run",
+      "importance": 0.015187
+    },
+    {
+      "feature": "sld_length",
+      "importance": 0.011786
+    },
+    {
+      "feature": "sld_hyphen_count",
+      "importance": 0.011277
+    },
+    {
+      "feature": "brand_lookalike",
+      "importance": 0.011033
+    },
+    {
+      "feature": "suffix_label_count",
+      "importance": 0.010864
     }
   ],
-  "artifact_path": "C:\\Users\\jeffr\\OneDrive\\Desktop\\lynx ai cyber threat\\backend\\app\\ai\\url_detector\\model\\url_detector.joblib",
-  "feature_schema_path": "C:\\Users\\jeffr\\OneDrive\\Desktop\\lynx ai cyber threat\\backend\\app\\ai\\url_detector\\feature_schema.json",
-  "confusion_matrix_plot": "C:\\Users\\jeffr\\OneDrive\\Desktop\\lynx ai cyber threat\\backend\\reports\\url_detector_confusion_matrix.png",
+  "artifact_path": "app/ai/url_detector/model/url_detector.joblib",
+  "feature_schema_path": "app/ai/url_detector/feature_schema.json",
+  "confusion_matrix_plot": "reports/url_detector_confusion_matrix.png",
   "hardware": {
-    "platform": "Windows-11-10.0.26300-SP0",
+    "platform": "Linux-6.18.44-fc-v5796-x86_64-with-glibc2.39",
     "device": "CPU (XGBoost hist, all cores)"
   },
-  "training_duration_seconds": 20.55,
+  "training_duration_seconds": 86.24,
   "known_limitations": [
-    "UCI PhiUSIIL collection-bias audit: legitimate rows are 100.0% HTTPS, 100.0% www., and 0.0% contain path slashes. Removing those shortcut features lowers synthetic in-dataset F1 from 0.9980 to ~0.79 while dramatically improving real-world URL generalization.",
-    "Canonical host-only classification ignores malicious query/path lures on legitimate hosting platforms; combine with analyst lexical evidence and threat intelligence.",
-    "Raw XGBoost probability outputs are uncalibrated model scores, not guaranteed real-world likelihoods."
+    "About 30% of the phishing hosts in this dataset sit on free hosting (web.app, weebly...), where it has almost no legitimate examples. The model alone would condemn every such page, so the domain rules lower those to a caution unless there is other evidence. That costs recall and avoids flagging ordinary free websites.",
+    "Judges the hostname, not the page. A hacked but otherwise normal website looks normal to this model.",
+    "The false-alarm rate on popular subdomains uses the same source as the trusted list, so the 'model_plus_ownership_policy' figure for that row is optimistic; see 'model_only' for the raw rate.",
+    "Scores are uncalibrated and are not real-world probabilities."
   ],
   "reproduce_command": "python -m app.ai.url_detector.train",
-  "trained_at": "2026-12-26T18:03:35.297858+00:00"
+  "trained_at": "2026-12-27T16:20:30.386606+00:00"
 }

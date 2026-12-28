@@ -13,6 +13,14 @@ import re
 from collections import Counter
 from urllib.parse import urlparse
 
+from app.ai.url_detector.domains import (
+    RISKY_TLDS,
+    brand_abuse,
+    is_shared_host,
+    is_shortener,
+    lure_words_in,
+    split_host,
+)
 from app.core.ssrf import normalize_url
 
 SUSPICIOUS_TLDS = {
@@ -43,28 +51,30 @@ SHORTENER_DOMAINS = {
 }
 
 FEATURE_NAMES: list[str] = [
-    "domain_length",
-    "has_ip_literal",
-    "has_ipv6_literal",
-    "has_punycode",
+    "sld_length",
+    "sld_entropy",
+    "sld_digit_count",
+    "sld_hyphen_count",
+    "sld_vowel_ratio",
+    "sld_max_consonant_run",
+    "sld_unique_char_ratio",
+    "sld_max_digit_run",
     "subdomain_count",
-    "hyphen_count_domain",
-    "digit_count_domain",
-    "digit_ratio_domain",
-    "domain_entropy",
-    "tld_length",
+    "subdomain_length",
+    "subdomain_digit_count",
+    "subdomain_hyphen_count",
+    "subdomain_max_label_length",
+    "suffix_length",
+    "suffix_label_count",
     "is_suspicious_tld",
     "is_common_tld",
+    "has_ip_literal",
+    "has_punycode",
     "is_shortener",
-    "avg_subdomain_length",
-    "char_continuation_rate",
-    "max_consecutive_digits",
-    "max_consecutive_hyphens",
-    "suspicious_keyword_count",
-    "brand_keyword_in_subdomain",
-    "unique_char_ratio",
-    "dot_count",
-    "has_digit_in_sld",
+    "is_shared_hosting",
+    "lure_word_count",
+    "brand_lookalike",
+    "brand_embedded",
 ]
 
 # Full lexical features retained for analyst-facing evidence cards & UI display
@@ -306,66 +316,55 @@ def extract_url_features(raw_url: str, already_normalized: bool = False) -> dict
     }
 
 
+def _max_consonant_run(text: str) -> int:
+    return _max_run(text, lambda c: c.isalpha() and c not in "aeiouy")
+
+
 def extract_canonical_host_features(raw_url: str, already_normalized: bool = False) -> dict[str, float]:
-    """Extract bias-robust, www-stripped canonical host features for XGBoost training/inference.
+    """Extract host features split by *who chose each part of the name*.
 
-    UCI PhiUSIIL exhibits severe collection bias: 100% of legitimate rows start with
-    `https://www.` and contain zero path slashes. Stripping scheme, `www.`, and path presence
-    prevents the model from memorizing dataset-collection artifacts and improves real-world
-    generalization on deep legitimate URLs (e.g., docs/github/wikipedia).
+    Scheme, `www.` and the path are excluded on purpose: in PhiUSIIL every legitimate row is
+    `https://www.<domain>` with no path, so those features only teach the model how the dataset was
+    collected. The name is split with the Public Suffix List so that a normal subdomain
+    (`docs.python.org`) is not confused with a long, throw-away registered name.
     """
-    if already_normalized:
-        url = raw_url.strip()
-        if "://" not in url:
-            url = f"http://{url}"
-    else:
-        url = normalize_url(raw_url)
+    url = raw_url.strip() if already_normalized else normalize_url(raw_url)
+    if "://" not in url:
+        url = f"http://{url}"
+    host = (urlparse(url).hostname or "").lower().strip(".")
+    host = host.removeprefix("www.")
 
-    parsed = urlparse(url)
-    host = (parsed.hostname or "").lower().strip(".")
-    if host.startswith("www."):
-        host = host[4:]
-
-    is_ipv4 = 1.0 if _is_ipv4(host) else 0.0
-    is_ipv6 = 1.0 if _is_ipv6(host) else 0.0
-    has_ip = 1.0 if (is_ipv4 or is_ipv6) else 0.0
-
-    labels = [lbl for lbl in host.split(".") if lbl] if not has_ip else []
-    tld = labels[-1] if labels else ""
-    subs = labels[:-2] if len(labels) >= 3 else []
-    sub_str = ".".join(subs)
-    bare_dom = ".".join(labels[-2:]) if len(labels) >= 2 else host
-    sld = labels[-2] if len(labels) >= 2 else host
-
-    hlen = max(1, len(host))
-    digits = sum(c.isdigit() for c in host)
-    hyps = host.count("-")
-    alpha_run = _max_run(host, str.isalpha)
-    digit_run = _max_run(host, str.isdigit)
+    ip = _is_ipv4(host) or _is_ipv6(host)
+    sub, sld, suffix = ("", "", "") if ip else split_host(host)
+    sub_labels = [x for x in sub.split(".") if x]
+    abuse = brand_abuse(host)
+    letters = max(1, sum(c.isalpha() for c in sld))
 
     return {
-        "domain_length": float(len(host)),
-        "has_ip_literal": has_ip,
-        "has_ipv6_literal": is_ipv6,
+        "sld_length": float(len(sld)),
+        "sld_entropy": round(shannon_entropy(sld), 6),
+        "sld_digit_count": float(sum(c.isdigit() for c in sld)),
+        "sld_hyphen_count": float(sld.count("-")),
+        "sld_vowel_ratio": round(sum(c in "aeiouy" for c in sld) / letters, 6),
+        "sld_max_consonant_run": float(_max_consonant_run(sld)),
+        "sld_unique_char_ratio": round(len(set(sld)) / max(1, len(sld)), 6),
+        "sld_max_digit_run": float(_max_run(sld, str.isdigit)),
+        "subdomain_count": float(len(sub_labels)),
+        "subdomain_length": float(len(sub)),
+        "subdomain_digit_count": float(sum(c.isdigit() for c in sub)),
+        "subdomain_hyphen_count": float(sub.count("-")),
+        "subdomain_max_label_length": float(max((len(x) for x in sub_labels), default=0)),
+        "suffix_length": float(len(suffix)),
+        "suffix_label_count": float(len(suffix.split(".")) if suffix else 0),
+        "is_suspicious_tld": 1.0 if suffix.split(".")[-1] in RISKY_TLDS else 0.0,
+        "is_common_tld": 1.0 if suffix.split(".")[-1] in COMMON_LEGIT_TLDS else 0.0,
+        "has_ip_literal": 1.0 if ip else 0.0,
         "has_punycode": 1.0 if "xn--" in host else 0.0,
-        "subdomain_count": float(len(subs)),
-        "hyphen_count_domain": float(hyps),
-        "digit_count_domain": float(digits),
-        "digit_ratio_domain": round(digits / hlen, 6),
-        "domain_entropy": round(shannon_entropy(host), 6),
-        "tld_length": float(len(tld)),
-        "is_suspicious_tld": 1.0 if tld in SUSPICIOUS_TLDS else 0.0,
-        "is_common_tld": 1.0 if tld in COMMON_LEGIT_TLDS else 0.0,
-        "is_shortener": 1.0 if bare_dom in SHORTENER_DOMAINS else 0.0,
-        "avg_subdomain_length": round((sum(len(s) for s in subs) / len(subs)) if subs else 0.0, 6),
-        "char_continuation_rate": round((alpha_run + digit_run) / hlen, 6),
-        "max_consecutive_digits": float(_max_run(host, str.isdigit)),
-        "max_consecutive_hyphens": float(_max_run(host, lambda c: c == "-")),
-        "suspicious_keyword_count": float(sum(1 for kw in SUSPICIOUS_KEYWORDS if kw in host)),
-        "brand_keyword_in_subdomain": 1.0 if any(b in sub_str for b in BRAND_KEYWORDS) else 0.0,
-        "unique_char_ratio": round(len(set(host)) / hlen, 6),
-        "dot_count": float(host.count(".")),
-        "has_digit_in_sld": 1.0 if any(c.isdigit() for c in sld) else 0.0,
+        "is_shortener": 1.0 if is_shortener(host) else 0.0,
+        "is_shared_hosting": 1.0 if is_shared_host(host) else 0.0,
+        "lure_word_count": float(len(lure_words_in(host))),
+        "brand_lookalike": 1.0 if abuse and abuse[1] == "lookalike" else 0.0,
+        "brand_embedded": 1.0 if abuse and abuse[1] == "embedded" else 0.0,
     }
 
 

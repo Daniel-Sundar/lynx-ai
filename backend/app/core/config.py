@@ -5,7 +5,7 @@ from __future__ import annotations
 import secrets
 from functools import lru_cache
 from pathlib import Path
-from typing import List
+from typing import List, Literal
 
 from pydantic import Field, field_validator
 from pydantic_settings import BaseSettings, SettingsConfigDict
@@ -59,6 +59,8 @@ class Settings(BaseSettings):
     rate_limit_per_minute: int = Field(default=120, alias="RATE_LIMIT_PER_MINUTE")
     auth_rate_limit_per_minute: int = Field(default=20, alias="AUTH_RATE_LIMIT_PER_MINUTE")
     max_upload_size_mb: int = Field(default=5, alias="MAX_UPLOAD_SIZE_MB")
+    # Security logs are much bigger than messages.
+    max_log_upload_size_mb: int = Field(default=25, alias="MAX_LOG_UPLOAD_SIZE_MB")
 
     model_dir: str = Field(default=str(BACKEND_ROOT / "app" / "ai"), alias="MODEL_DIR")
     reports_dir: str = Field(default=str(BACKEND_ROOT / "reports" / "generated"), alias="REPORTS_DIR")
@@ -86,6 +88,20 @@ class Settings(BaseSettings):
     phishtank_api_key: str = Field(default="", alias="PHISHTANK_API_KEY")
     urlhaus_auth_key: str = Field(default="", alias="URLHAUS_AUTH_KEY")
 
+    # Turn on only when the API is reachable solely through your own reverse proxy (as in docker compose).
+    trust_proxy_headers: bool = Field(default=False, alias="TRUST_PROXY_HEADERS")
+
+    # Secret for GET /api/v1/defense/feed/*; the feed is off while this is empty.
+    blocklist_feed_token: str = Field(default="", alias="BLOCKLIST_FEED_TOKEN")
+
+    # Who may sign up, and with which role. New accounts are viewers until an admin promotes them.
+    allow_registration: bool = Field(default=True, alias="ALLOW_REGISTRATION")
+    signup_role: Literal["viewer", "analyst"] = Field(default="viewer", alias="SIGNUP_ROLE")
+    # Creates the first administrator when no administrator exists yet.
+    bootstrap_admin_email: str = Field(default="", alias="BOOTSTRAP_ADMIN_EMAIL")
+    bootstrap_admin_password: str = Field(default="", alias="BOOTSTRAP_ADMIN_PASSWORD")
+
+    # Demo records AND the publicly documented demo accounts. Refused when APP_ENV=production.
     seed_demo_data: bool = Field(default=True, alias="SEED_DEMO_DATA")
     demo_admin_email: str = Field(default="admin@lynxai.dev", alias="DEMO_ADMIN_EMAIL")
     demo_admin_password: str = Field(default="LynxAdmin!2026ChangeMe", alias="DEMO_ADMIN_PASSWORD")
@@ -112,6 +128,9 @@ class Settings(BaseSettings):
             self.secret_key = _load_or_create_dev_secret()
         elif self.is_production and len(self.secret_key) < 32:
             raise ValueError("SECRET_KEY must be at least 32 characters in production.")
+
+        if self.is_production and self.seed_demo_data:
+            raise ValueError("SEED_DEMO_DATA must be false when APP_ENV=production: demo passwords are public.")
 
         # Resolve relative paths against backend root
         model_path = Path(self.model_dir)

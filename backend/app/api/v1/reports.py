@@ -9,7 +9,7 @@ from fastapi.responses import FileResponse
 from sqlalchemy.orm import Session
 
 from app.ai.model_manager import get_model_manager
-from app.core.deps import get_current_user, record_audit_log
+from app.core.deps import record_audit_log, require_roles
 from app.database.session import get_db
 from app.models.entities import Analysis, Incident, Report, User
 from app.schemas import ReportGenerateRequest
@@ -20,7 +20,7 @@ router = APIRouter(prefix="/reports", tags=["Reports"])
 
 @router.get("")
 def list_reports(
-    current_user: User = Depends(get_current_user),
+    current_user: User = Depends(require_roles("admin", "analyst")),
     db: Session = Depends(get_db),
 ):
     rows = db.query(Report).order_by(Report.created_at.desc()).limit(100).all()
@@ -48,7 +48,7 @@ def list_reports(
 def generate_report(
     payload: ReportGenerateRequest,
     request: Request,
-    current_user: User = Depends(get_current_user),
+    current_user: User = Depends(require_roles("admin", "analyst")),
     db: Session = Depends(get_db),
 ):
     aq = db.query(Analysis)
@@ -189,7 +189,7 @@ def generate_report(
 @router.get("/{report_id}/download")
 def download_report(
     report_id: str,
-    current_user: User = Depends(get_current_user),
+    current_user: User = Depends(require_roles("admin", "analyst")),
     db: Session = Depends(get_db),
 ):
     row = db.query(Report).filter(Report.id == report_id).first()

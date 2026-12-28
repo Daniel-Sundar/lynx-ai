@@ -7,7 +7,7 @@ import math
 from fastapi import APIRouter, Depends, Query
 from sqlalchemy.orm import Session
 
-from app.core.deps import get_current_user
+from app.core.deps import require_roles
 from app.database.session import get_db
 from app.models.entities import ThreatIndicator, ThreatRelationship, User
 
@@ -30,7 +30,7 @@ def get_graph(
     severity: str | None = None,
     search: str | None = None,
     include_synthetic: bool = Query(default=True),
-    current_user: User = Depends(get_current_user),
+    current_user: User = Depends(require_roles("admin", "analyst")),
     db: Session = Depends(get_db),
 ):
     ind_q = db.query(ThreatIndicator)
@@ -118,7 +118,7 @@ def get_graph(
 @router.get("/relationships")
 def list_relationships(
     include_synthetic: bool = Query(default=True),
-    current_user: User = Depends(get_current_user),
+    current_user: User = Depends(require_roles("admin", "analyst")),
     db: Session = Depends(get_db),
 ):
     q = db.query(ThreatRelationship)

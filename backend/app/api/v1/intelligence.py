@@ -5,7 +5,7 @@ from __future__ import annotations
 from fastapi import APIRouter, Depends, HTTPException, Query, Request
 from sqlalchemy.orm import Session
 
-from app.core.deps import get_current_user, record_audit_log
+from app.core.deps import get_current_user, record_audit_log, require_roles
 from app.database.session import get_db
 from app.models.entities import ThreatIndicator, User
 from app.schemas import IntelLookupRequest
@@ -26,7 +26,7 @@ def list_indicators(
     search: str | None = None,
     include_synthetic: bool = Query(default=True),
     limit: int = Query(default=100, ge=1, le=500),
-    current_user: User = Depends(get_current_user),
+    current_user: User = Depends(require_roles("admin", "analyst")),
     db: Session = Depends(get_db),
 ):
     q = db.query(ThreatIndicator)
@@ -67,7 +67,7 @@ def list_indicators(
 async def lookup(
     payload: IntelLookupRequest,
     request: Request,
-    current_user: User = Depends(get_current_user),
+    current_user: User = Depends(require_roles("admin", "analyst")),
     db: Session = Depends(get_db),
 ):
     try:

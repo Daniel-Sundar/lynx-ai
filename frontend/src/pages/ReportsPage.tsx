@@ -61,8 +61,8 @@ export function ReportsPage() {
   return (
     <div className="space-y-6">
       <SectionHeader
-        title="Reports & Analytics"
-        subtitle="Generate branded PDF and structured JSON threat reports directly from persisted LYNX AI database records."
+        title="Reports"
+        subtitle="Download a summary to share or keep."
       />
 
       {(genMut.error || dlError) && (
@@ -70,33 +70,33 @@ export function ReportsPage() {
       )}
 
       <Card className="space-y-4">
-        <h2 className="text-sm font-semibold text-slate-100">Generate New Report</h2>
+        <h2 className="text-sm font-semibold text-slate-100">New report</h2>
         <div className="grid gap-3 md:grid-cols-4">
           <div className="md:col-span-2">
-            <label className="mb-1 block text-xs text-slate-400">Report Title (optional)</label>
-            <Input
-              placeholder="e.g., Weekly SOC Executive Briefing"
+            <label htmlFor="reports-title-optional" className="mb-1 block text-xs text-slate-400">Title (optional)</label>
+            <Input id="reports-title-optional"
+              placeholder="For example: Weekly summary"
               value={title}
               onChange={(e) => setTitle(e.target.value)}
             />
           </div>
           <div>
-            <label className="mb-1 block text-xs text-slate-400">Type</label>
-            <Select
+            <label htmlFor="reports-type" className="mb-1 block text-xs text-slate-400">Type</label>
+            <Select id="reports-type"
               value={reportType}
               onChange={(e) => setReportType(e.target.value as typeof reportType)}
             >
-              <option value="executive">Executive Summary</option>
-              <option value="incident">Incident Report</option>
-              <option value="analysis">Threat Analysis</option>
-              <option value="threat_summary">Threat Summary</option>
+              <option value="executive">Short summary</option>
+              <option value="incident">Cases</option>
+              <option value="analysis">Checks</option>
+              <option value="threat_summary">Threats</option>
             </Select>
           </div>
           <div>
-            <label className="mb-1 block text-xs text-slate-400">Format</label>
-            <Select value={format} onChange={(e) => setFormat(e.target.value as 'pdf' | 'json')}>
-              <option value="pdf">PDF Document</option>
-              <option value="json">Structured JSON</option>
+            <label htmlFor="reports-format" className="mb-1 block text-xs text-slate-400">Format</label>
+            <Select id="reports-format" value={format} onChange={(e) => setFormat(e.target.value as 'pdf' | 'json')}>
+              <option value="pdf">PDF</option>
+              <option value="json">Data file (JSON)</option>
             </Select>
           </div>
         </div>
@@ -108,21 +108,21 @@ export function ReportsPage() {
               onChange={(e) => setIncludeSynthetic(e.target.checked)}
               className="accent-cyan-400"
             />
-            Include synthetic demonstration records (flagged transparently in the report)
+            Include example records
           </label>
           <Button loading={genMut.isPending} onClick={() => genMut.mutate()}>
-            <Plus className="h-4 w-4" /> Generate {format.toUpperCase()} Report
+            <Plus className="h-4 w-4" /> Create report
           </Button>
         </div>
       </Card>
 
       <Card>
-        <h2 className="mb-3 text-sm font-semibold text-slate-100">Generated Reports Archive</h2>
+        <h2 className="mb-3 text-sm font-semibold text-slate-100">Your reports</h2>
         {(reportsQuery.data?.items || []).length === 0 ? (
           <EmptyState
             icon={<FileText className="h-5 w-5" />}
-            title="No reports generated yet"
-            description="Generate your first PDF or JSON threat briefing above."
+            title="No reports yet"
+            description="Create your first one above."
           />
         ) : (
           <div className="space-y-2.5">
@@ -138,7 +138,7 @@ export function ReportsPage() {
                   <div>
                     <div className="flex flex-wrap items-center gap-2">
                       <span className="text-sm font-semibold text-slate-100">{r.title}</span>
-                      <Badge className="border-cyan-500/25 bg-cyan-500/10 text-[10px] text-cyan-300">
+                      <Badge className="border-cyan-500/25 bg-cyan-500/10 text-xs text-cyan-300">
                         {r.format.toUpperCase()}
                       </Badge>
                       {r.is_synthetic_included && <SyntheticBadge />}

@@ -8,14 +8,16 @@ from fastapi import APIRouter, Depends, HTTPException, Query, Request, status
 from pydantic import BaseModel
 from sqlalchemy.orm import Session
 
-from app.ai.model_manager import get_model_manager
-from app.ai.risk_engine import compute_combined_risk
-from app.core.deps import get_current_user, record_audit_log
+from app.api.v1.ai import analyze_behavior
+from app.core.deps import require_roles
 from app.database.session import get_db
 from app.models.entities import AnomalyResult, BehavioralEvent, User
 from app.schemas import BehaviorEventInput
 
 router = APIRouter(prefix="/behavior", tags=["Behavioral Monitoring"])
+
+
+staff = require_roles("admin", "analyst")
 
 
 class AnomalyStatusUpdate(BaseModel):
@@ -26,60 +28,13 @@ class AnomalyStatusUpdate(BaseModel):
 def ingest_behavior_event(
     payload: BehaviorEventInput,
     request: Request,
-    current_user: User = Depends(get_current_user),
+    current_user: User = Depends(staff),
     db: Session = Depends(get_db),
 ):
-    event_row = BehavioralEvent(
-        actor_id=payload.actor_id,
-        event_type=payload.event_type,
-        resource=payload.resource,
-        source_ip=payload.source_ip,
-        failed_login_count=payload.failed_login_count,
-        hour_of_day=payload.hour_of_day,
-        session_duration_minutes=payload.session_duration_minutes,
-        access_frequency_per_hour=payload.access_frequency_per_hour,
-        unique_resources_accessed=payload.unique_resources_accessed,
-        bytes_transferred_mb=payload.bytes_transferred_mb,
-        is_synthetic=payload.is_synthetic,
-    )
-    if payload.event_timestamp:
-        event_row.event_timestamp = payload.event_timestamp
-    db.add(event_row)
-    db.flush()
-
-    mgr = get_model_manager()
-    mgr.ensure_loaded()
-    pred = mgr.anomaly_detector.predict(payload.model_dump())
-    risk = compute_combined_risk(behavior_score=pred.get("anomaly_score"))
-    score = risk["risk_score"] if risk["risk_score"] is not None else 0.0
-    severity = risk["severity"] if risk["severity"] != "unknown" else "low"
-
-    anom = AnomalyResult(
-        event_id=event_row.id,
-        is_anomaly=bool(pred["is_anomaly"]),
-        anomaly_score=score,
-        raw_decision_score=pred.get("raw_decision_score"),
-        severity=severity,
-        unusual_features=pred.get("unusual_features", []),
-        investigation_status="open" if pred["is_anomaly"] else "benign_baseline",
-        model_version=pred["model_version"],
-        model_status=pred["model_status"],
-        explanation=(
-            "Statistical deviation from baseline behavior — NOT proof of an attack. "
-            + risk["explanation"]
-        ),
-        recommended_actions=pred["recommendations"],
-        is_synthetic=payload.is_synthetic,
-    )
-    db.add(anom)
-    db.commit()
-    db.refresh(event_row)
-    db.refresh(anom)
-
-    record_audit_log(
-        db, "behavior.ingest_event", user=current_user, resource_type="behavioral_event",
-        resource_id=event_row.id, request=request, details={"is_anomaly": anom.is_anomaly},
-    )
+    # Same path as the scanner, so real events also reach incidents and Autonomous Defense.
+    analysis = analyze_behavior(payload, request, current_user, db)
+    anom = db.query(AnomalyResult).filter(AnomalyResult.analysis_id == analysis["id"]).one()
+    event_row = anom.event
     return {
         "event": {
             "id": event_row.id,
@@ -109,6 +64,8 @@ def ingest_behavior_event(
             "explanation": anom.explanation,
             "recommended_actions": anom.recommended_actions,
         },
+        "attack_story": analysis["raw_result"]["attack_story"],
+        "defense": analysis["raw_result"]["defense"],
     }
 
 
@@ -116,7 +73,7 @@ def ingest_behavior_event(
 def list_events(
     include_synthetic: bool = Query(default=True),
     limit: int = Query(default=100, ge=1, le=500),
-    current_user: User = Depends(get_current_user),
+    current_user: User = Depends(staff),
     db: Session = Depends(get_db),
 ):
     q = db.query(BehavioralEvent)
@@ -151,7 +108,7 @@ def list_anomalies(
     only_anomalies: bool = Query(default=False),
     include_synthetic: bool = Query(default=True),
     limit: int = Query(default=100, ge=1, le=500),
-    current_user: User = Depends(get_current_user),
+    current_user: User = Depends(staff),
     db: Session = Depends(get_db),
 ):
     q = db.query(AnomalyResult)
@@ -190,7 +147,7 @@ def list_anomalies(
 def update_anomaly_status(
     anomaly_id: str,
     payload: AnomalyStatusUpdate,
-    current_user: User = Depends(get_current_user),
+    current_user: User = Depends(staff),
     db: Session = Depends(get_db),
 ):
     row = db.query(AnomalyResult).filter(AnomalyResult.id == anomaly_id).first()

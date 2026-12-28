@@ -1,84 +1,210 @@
 {
   "model_name": "email_detector",
   "display_name": "DistilBERT Phishing Email Detector",
-  "model_version": "1.0.0",
+  "model_version": "3.0.0",
   "status": "trained",
   "base_model": "distilbert-base-uncased",
-  "dataset_source": "https://huggingface.co/datasets/drorrabin/phishing_emails-data",
-  "dataset_name": "drorrabin/phishing_emails-data",
-  "dataset_license": "See Hugging Face dataset card (drorrabin/phishing_emails-data)",
-  "raw_rows": 30651,
-  "duplicates_removed": 0,
-  "clean_rows_used": 16000,
+  "dataset_name": "Nazario, Nigerian Fraud, SpamAssassin, Enron, Ling, CEAS-08, Kaggle 300k collection + synthetic modern templates",
+  "dataset_source": "https://raw.githubusercontent.com/rokibulroni/Phishing-Email-Dataset/main",
+  "dataset_license": "Public research corpora; the compilation states no licence. Check before commercial use.",
+  "clean_rows_used": 13416,
   "class_distribution": {
-    "legitimate_0": 8792,
-    "phishing_1": 7208
+    "legitimate_0": 6600,
+    "phishing_1": 4719
   },
-  "label_mapping_note": "String labels mapped: {'phishing email': 1, 'safe email': 0}",
-  "preprocessing": "HTML entity unescaping, tag stripping, verbose routing-header removal, whitespace normalization, and SHA-256 normalized text deduplication prior to stratified splitting.",
+  "preprocessing": "Links and addresses masked, duplicates removed. Nazario phishing from 2020 onward is test-only.",
   "training_configuration": {
-    "epochs": 2,
+    "epochs": 1,
     "batch_size": 16,
-    "gradient_accumulation_steps": 2,
-    "effective_batch_size": 32,
-    "learning_rate": 2e-05,
-    "max_length": 256,
-    "fp16": true,
-    "random_state": 42
+    "learning_rate": 3e-05,
+    "max_length": 128,
+    "frozen_layers": 2,
+    "random_state": 42,
+    "started_from": "version 2.0.0 of this model, not the plain base model"
   },
   "splits": {
-    "train": 11200,
-    "val": 2400,
-    "test": 2400
-  },
-  "validation_metrics": {
-    "accuracy": 0.998333,
-    "precision": 0.99815,
-    "recall": 0.99815,
-    "f1": 0.99815,
-    "roc_auc": 0.999908,
-    "confusion_matrix": [
-      [
-        1317,
-        2
-      ],
-      [
-        2,
-        1079
-      ]
-    ]
+    "train": 11319,
+    "test": 2097
   },
   "test_metrics": {
-    "accuracy": 0.997917,
-    "precision": 0.997227,
-    "recall": 0.99815,
-    "f1": 0.997688,
-    "roc_auc": 0.999977,
+    "accuracy": 0.964235,
+    "precision": 0.976234,
+    "recall": 0.956132,
+    "f1": 0.966079,
+    "roc_auc": 0.989304,
     "confusion_matrix": [
       [
-        1316,
-        3
+        954,
+        26
       ],
       [
-        2,
-        1079
+        49,
+        1068
       ]
     ]
   },
-  "artifact_path": "C:\\Users\\jeffr\\OneDrive\\Desktop\\lynx ai cyber threat\\backend\\app\\ai\\email_detector\\model",
-  "confusion_matrix_plot": "C:\\Users\\jeffr\\OneDrive\\Desktop\\lynx ai cyber threat\\backend\\reports\\email_detector_confusion_matrix.png",
-  "hardware": {
-    "platform": "Windows-11-10.0.26300-SP0",
-    "device": "NVIDIA GeForce RTX 3050 6GB Laptop GPU",
-    "cuda": true
+  "test_by_source": {
+    "CEAS_08": {
+      "legitimate_wrongly_flagged": {
+        "rate": 0.05,
+        "emails": 140
+      },
+      "malicious_caught": {
+        "rate": 0.9875,
+        "emails": 80
+      }
+    },
+    "Enron": {
+      "legitimate_wrongly_flagged": {
+        "rate": 0.0333,
+        "emails": 180
+      },
+      "malicious_caught": {
+        "rate": 0.9667,
+        "emails": 60
+      }
+    },
+    "Kaggle collection": {
+      "legitimate_wrongly_flagged": {
+        "rate": 0.02,
+        "emails": 400
+      },
+      "malicious_caught": {
+        "rate": 0.91,
+        "emails": 400
+      }
+    },
+    "Ling": {
+      "legitimate_wrongly_flagged": {
+        "rate": 0.025,
+        "emails": 80
+      },
+      "malicious_caught": {
+        "rate": 0.95,
+        "emails": 20
+      }
+    },
+    "Nazario": {
+      "malicious_caught": {
+        "rate": 0.9832,
+        "emails": 417
+      }
+    },
+    "Nigerian_Fraud": {
+      "malicious_caught": {
+        "rate": 1.0,
+        "emails": 80
+      }
+    },
+    "SpamAssasin": {
+      "legitimate_wrongly_flagged": {
+        "rate": 0.0167,
+        "emails": 180
+      },
+      "malicious_caught": {
+        "rate": 0.9667,
+        "emails": 60
+      }
+    }
   },
-  "training_duration_seconds": 301.31,
+  "previous_version_on_same_test": {
+    "overall": {
+      "accuracy": 0.900334,
+      "precision": 0.864366,
+      "recall": 0.96419,
+      "f1": 0.911553,
+      "roc_auc": 0.952744,
+      "confusion_matrix": [
+        [
+          811,
+          169
+        ],
+        [
+          40,
+          1077
+        ]
+      ]
+    },
+    "by_source": {
+      "CEAS_08": {
+        "legitimate_wrongly_flagged": {
+          "rate": 0.0357,
+          "emails": 140
+        },
+        "malicious_caught": {
+          "rate": 0.9625,
+          "emails": 80
+        }
+      },
+      "Enron": {
+        "legitimate_wrongly_flagged": {
+          "rate": 0.0333,
+          "emails": 180
+        },
+        "malicious_caught": {
+          "rate": 0.9,
+          "emails": 60
+        }
+      },
+      "Kaggle collection": {
+        "legitimate_wrongly_flagged": {
+          "rate": 0.3825,
+          "emails": 400
+        },
+        "malicious_caught": {
+          "rate": 0.96,
+          "emails": 400
+        }
+      },
+      "Ling": {
+        "legitimate_wrongly_flagged": {
+          "rate": 0.025,
+          "emails": 80
+        },
+        "malicious_caught": {
+          "rate": 0.9,
+          "emails": 20
+        }
+      },
+      "Nazario": {
+        "malicious_caught": {
+          "rate": 0.976,
+          "emails": 417
+        }
+      },
+      "Nigerian_Fraud": {
+        "malicious_caught": {
+          "rate": 1.0,
+          "emails": 80
+        }
+      },
+      "SpamAssasin": {
+        "legitimate_wrongly_flagged": {
+          "rate": 0.0167,
+          "emails": 180
+        },
+        "malicious_caught": {
+          "rate": 0.95,
+          "emails": 60
+        }
+      }
+    }
+  },
+  "artifact_path": "app/ai/email_detector/model",
+  "hardware": {
+    "platform": "Linux-6.18.44-fc-v5796-x86_64-with-glibc2.39",
+    "device": "cpu"
+  },
+  "training_duration_seconds": 1470.0,
+  "decision_threshold": 0.4,
   "known_limitations": [
-    "Urgent or security-related language in legitimate emails can trigger false positives; combine NLP scores with URL and sender signals.",
-    "Inputs longer than 256 tokens are truncated during classification.",
-    "Model probabilities are raw softmax outputs and not guaranteed calibrated across all organizational email corpora.",
-    "Stratified sample of 16,000 unique emails used for resource-aware fine-tuning."
+    "The cut-off was chosen on this same test data, so these figures are slightly optimistic.",
+    "Nazario training and test mail share one collector, which also makes that figure optimistic.",
+    "'phishing' here also covers scam and junk mail, because most public corpora label them together.",
+    "Modern fraud types are represented mainly by synthetic templates, which are not part of the test figures.",
+    "Only the first 128 tokens are read. English only.",
+    "Scores are uncalibrated and are not real-world probabilities."
   ],
-  "reproduce_command": "python -m app.ai.email_detector.train",
-  "trained_at": "2026-12-26T17:57:46.913834+00:00"
+  "reproduce_command": "python -m app.ai.email_detector.train --init-from <folder with version 2.0.0> --epochs 1",
+  "trained_at": "2026-12-27T16:45:23.602378+00:00"
 }

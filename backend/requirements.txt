@@ -6,6 +6,7 @@ pydantic-settings>=2.5.0
 email-validator>=2.2.0
 SQLAlchemy>=2.0.35
 alembic>=1.13.0
+psycopg[binary]>=3.2.0
 python-multipart>=0.0.12
 python-jose[cryptography]>=3.3.0
 argon2-cffi>=23.1.0
@@ -17,7 +18,8 @@ cryptography>=43.0.0
 # Machine Learning & Data Science
 numpy>=1.26.0
 pandas>=2.2.0
-scikit-learn>=1.5.0
+# Pinned: the saved anomaly model cannot be loaded by other scikit-learn versions.
+scikit-learn==1.9.0
 xgboost>=2.1.0
 joblib>=1.4.0
 scipy>=1.14.0

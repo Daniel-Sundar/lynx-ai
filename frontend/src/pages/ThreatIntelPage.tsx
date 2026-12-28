@@ -85,8 +85,8 @@ export function ThreatIntelPage() {
   return (
     <div className="space-y-6">
       <SectionHeader
-        title="Threat Intelligence"
-        subtitle="Indicator reputation lookups with honest source attribution, SSRF guards, and zero fabricated feeds."
+        title="Look up an address"
+        subtitle="See what is known about a website, link, email or IP address."
       />
 
       {/* Provider cards */}
@@ -102,7 +102,7 @@ export function ThreatIntelPage() {
               href={src.website}
               target="_blank"
               rel="noreferrer"
-              className="inline-flex items-center gap-1 text-[11px] text-cyan-400 hover:underline"
+              className="inline-flex items-center gap-1 text-xs text-cyan-400 hover:underline"
             >
               Official site <ExternalLink className="h-3 w-3" />
             </a>
@@ -177,7 +177,7 @@ export function ThreatIntelPage() {
                   <StatusBadge status={ext.status} />
                 </div>
                 <p className="mt-1.5 text-slate-400">{ext.message}</p>
-                <p className="mt-1 text-[10px] text-slate-500">
+                <p className="mt-1 text-xs text-slate-400">
                   Checked: {formatDateTime(ext.retrieved_at)}
                 </p>
               </div>
@@ -188,7 +188,7 @@ export function ThreatIntelPage() {
               Matched {lookupRes.local_observations.length} stored local observation(s) in LYNX DB.
             </p>
           )}
-          <p className="text-[11px] text-slate-500">{lookupRes.privacy_notice}</p>
+          <p className="text-xs text-slate-400">{lookupRes.privacy_notice}</p>
         </Card>
       )}
 
@@ -211,7 +211,7 @@ export function ThreatIntelPage() {
         ) : (
           <div className="overflow-x-auto">
             <table className="w-full text-left text-xs">
-              <thead className="border-b border-slate-800 text-[10px] uppercase tracking-wider text-slate-400">
+              <thead className="border-b border-slate-800 text-xs uppercase tracking-wider text-slate-400">
                 <tr>
                   <th className="py-2 pr-3">Type</th>
                   <th className="py-2 pr-3">Indicator</th>

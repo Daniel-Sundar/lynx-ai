@@ -78,7 +78,7 @@ function CustomThreatNode({ data, selected }: NodeProps<Node<ThreatNodeData>>) {
       <div className="flex items-center justify-between gap-1">
         <div className="flex items-center gap-1.5">
           <ThreatIcon type={data.indicatorType} />
-          <span className="font-mono text-[10px] font-semibold uppercase text-slate-300">
+          <span className="font-mono text-xs font-semibold uppercase text-slate-300">
             {data.indicatorType}
           </span>
         </div>
@@ -88,10 +88,10 @@ function CustomThreatNode({ data, selected }: NodeProps<Node<ThreatNodeData>>) {
           </span>
         )}
       </div>
-      <div className="mt-1 truncate font-mono text-[11px] font-medium text-slate-100">
+      <div className="mt-1 truncate font-mono text-xs font-medium text-slate-100">
         {data.label}
       </div>
-      <div className="mt-1.5 flex items-center justify-between text-[10px]">
+      <div className="mt-1.5 flex items-center justify-between text-xs">
         <span className="capitalize text-slate-400">{data.reputation}</span>
         <span className="uppercase font-semibold" style={{ color: accent }}>
           {data.severity}
@@ -140,8 +140,8 @@ export function ThreatGraphPage() {
   return (
     <div className="space-y-5">
       <SectionHeader
-        title="Threat Relationship Graph"
-        subtitle="Interactive visualization of stored links between domains, URLs, emails, IPs, events, and incidents."
+        title="Connections"
+        subtitle="How websites, senders and cases are linked to each other."
         action={
           <button
             onClick={() => setIncludeSynthetic((v) => !v)}
@@ -175,7 +175,7 @@ export function ThreatGraphPage() {
             <option value="event">Events</option>
           </Select>
         </div>
-        <div className="flex flex-wrap items-center gap-3 text-[11px] text-slate-400">
+        <div className="flex flex-wrap items-center gap-3 text-xs text-slate-400">
           <span>
             <strong className="text-slate-100">{graphQuery.data?.counts.nodes ?? 0}</strong> nodes
           </span>
@@ -219,28 +219,28 @@ export function ThreatGraphPage() {
                 {selectedNode.isSynthetic && <SyntheticBadge />}
               </div>
               <div>
-                <div className="text-[10px] uppercase text-slate-500">Indicator Value</div>
+                <div className="text-xs uppercase text-slate-400">Indicator Value</div>
                 <div className="mt-0.5 break-all font-mono text-slate-100">
                   {selectedNode.fullValue}
                 </div>
               </div>
               <div className="grid grid-cols-2 gap-2">
                 <div className="rounded-lg border border-slate-800 bg-[#080B14]/70 p-2">
-                  <div className="text-[10px] text-slate-500">Reputation</div>
+                  <div className="text-xs text-slate-400">Reputation</div>
                   <div className="capitalize font-medium text-slate-200">{selectedNode.reputation}</div>
                 </div>
                 <div className="rounded-lg border border-slate-800 bg-[#080B14]/70 p-2">
-                  <div className="text-[10px] text-slate-500">Confidence</div>
+                  <div className="text-xs text-slate-400">Confidence</div>
                   <div className="font-medium text-slate-200">
                     {selectedNode.confidence ? `${Math.round(selectedNode.confidence * 100)}%` : '—'}
                   </div>
                 </div>
               </div>
               <div>
-                <div className="text-[10px] uppercase text-slate-500">Source</div>
+                <div className="text-xs uppercase text-slate-400">Source</div>
                 <div className="text-slate-300">{selectedNode.source}</div>
               </div>
-              <div className="text-[11px] text-slate-400">
+              <div className="text-xs text-slate-400">
                 <div>First seen: {formatDateTime(selectedNode.firstSeenAt)}</div>
                 <div>Last seen: {formatDateTime(selectedNode.lastSeenAt)}</div>
               </div>
@@ -250,7 +250,7 @@ export function ThreatGraphPage() {
               Click any node in the graph to inspect its indicator value, reputation, provenance, and timestamps.
             </p>
           )}
-          <div className="border-t border-slate-800 pt-3 text-[11px] text-slate-500">
+          <div className="border-t border-slate-800 pt-3 text-xs text-slate-400">
             Nodes tagged <span className="text-amber-300">DEMO</span> represent clearly labeled synthetic walkthrough relationships using RFC 2606 / RFC 5737 test values.
           </div>
         </Card>

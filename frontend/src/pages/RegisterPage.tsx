@@ -13,7 +13,7 @@ const registerSchema = z.object({
   full_name: z.string().min(2, 'Enter your full name'),
   email: z.string().email('Enter a valid email address'),
   department: z.string().min(2).max(100),
-  password: z.string().min(8, 'Password must be at least 8 characters'),
+  password: z.string().min(10, 'Password must be at least 10 characters'),
 });
 
 type RegisterForm = z.infer<typeof registerSchema>;
@@ -29,7 +29,7 @@ export function RegisterPage() {
     formState: { errors, isSubmitting },
   } = useForm<RegisterForm>({
     resolver: zodResolver(registerSchema),
-    defaultValues: { department: 'Security Operations' },
+    defaultValues: { department: 'General' },
   });
 
   const onSubmit = async (values: RegisterForm) => {
@@ -51,9 +51,9 @@ export function RegisterPage() {
       >
         <div className="mb-6 flex flex-col items-center text-center">
           <LynxLogo size={42} showWordmark={false} />
-          <h1 className="mt-3 text-xl font-bold text-slate-50">Create LYNX AI Account</h1>
+          <h1 className="mt-3 text-xl font-bold text-slate-50">Create your account</h1>
           <p className="mt-1 text-xs text-slate-400">
-            Provision an analyst workspace protected with Argon2id & JWT
+            You can start checking links and messages right away.
           </p>
         </div>
 
@@ -65,27 +65,27 @@ export function RegisterPage() {
 
         <form onSubmit={handleSubmit(onSubmit)} className="space-y-3.5">
           <div>
-            <label className="mb-1 block text-xs font-medium text-slate-300">Full Name</label>
-            <Input placeholder="Jordan Rivera" {...register('full_name')} />
+            <label htmlFor="register-your-name" className="mb-1 block text-xs font-medium text-slate-300">Your name</label>
+            <Input id="register-your-name" placeholder="Jordan Rivera" {...register('full_name')} />
             {errors.full_name && <p className="mt-1 text-xs text-red-400">{errors.full_name.message}</p>}
           </div>
           <div>
-            <label className="mb-1 block text-xs font-medium text-slate-300">Email Address</label>
-            <Input type="email" placeholder="jordan@org.example" {...register('email')} />
+            <label htmlFor="register-email" className="mb-1 block text-xs font-medium text-slate-300">Email</label>
+            <Input id="register-email" type="email" placeholder="jordan@org.example" {...register('email')} />
             {errors.email && <p className="mt-1 text-xs text-red-400">{errors.email.message}</p>}
           </div>
           <div>
-            <label className="mb-1 block text-xs font-medium text-slate-300">Department</label>
-            <Input placeholder="Security Operations" {...register('department')} />
+            <label htmlFor="register-department" className="mb-1 block text-xs font-medium text-slate-300">Department</label>
+            <Input id="register-department" placeholder="General" {...register('department')} />
           </div>
           <div>
-            <label className="mb-1 block text-xs font-medium text-slate-300">Password</label>
-            <Input type="password" placeholder="Min. 8 characters" {...register('password')} />
+            <label htmlFor="register-password" className="mb-1 block text-xs font-medium text-slate-300">Password</label>
+            <Input id="register-password" type="password" placeholder="At least 10 characters" {...register('password')} />
             {errors.password && <p className="mt-1 text-xs text-red-400">{errors.password.message}</p>}
           </div>
 
           <Button type="submit" className="w-full" size="lg" loading={isSubmitting}>
-            <UserPlus className="h-4 w-4" /> Register Analyst Account
+            <UserPlus className="h-4 w-4" /> Create Account
           </Button>
         </form>
 

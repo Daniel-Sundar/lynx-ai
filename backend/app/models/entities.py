@@ -457,3 +457,38 @@ class Report(Base):
     summary: Mapped[str] = mapped_column(Text, default="")
     is_synthetic_included: Mapped[bool] = mapped_column(Boolean, default=False)
     created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=_utcnow, index=True)
+
+
+class DefenseAction(Base):
+    """A protective action LYNX AI proposed or took. Every action can be reversed."""
+
+    __tablename__ = "defense_actions"
+
+    id: Mapped[str] = mapped_column(String(36), primary_key=True, default=_uuid)
+    target_type: Mapped[str] = mapped_column(String(16), nullable=False)
+    # domain | url | ip | email | account
+    target_value: Mapped[str] = mapped_column(String(2048), nullable=False)
+    status: Mapped[str] = mapped_column(String(16), nullable=False, default="proposed", index=True)
+    # proposed | active | dismissed | reverted
+    origin: Mapped[str] = mapped_column(String(16), nullable=False, default="auto")
+    # auto | manual
+    reason: Mapped[str] = mapped_column(Text, default="")
+    risk_score: Mapped[float | None] = mapped_column(Float, nullable=True)
+    analysis_id: Mapped[str | None] = mapped_column(
+        String(36), ForeignKey("analyses.id", ondelete="SET NULL"), nullable=True, index=True
+    )
+    incident_id: Mapped[str | None] = mapped_column(
+        String(36), ForeignKey("incidents.id", ondelete="SET NULL"), nullable=True
+    )
+    decided_by: Mapped[str | None] = mapped_column(String(255), nullable=True)
+    is_synthetic: Mapped[bool] = mapped_column(Boolean, default=False, nullable=False)
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=_utcnow, index=True)
+    updated_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=_utcnow, onupdate=_utcnow)
+
+
+class PlatformSetting(Base):
+    __tablename__ = "platform_settings"
+
+    key: Mapped[str] = mapped_column(String(64), primary_key=True)
+    value: Mapped[dict[str, Any]] = mapped_column(JSON, default=dict)
+    updated_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=_utcnow, onupdate=_utcnow)

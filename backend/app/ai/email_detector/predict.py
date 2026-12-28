@@ -10,7 +10,8 @@ from typing import Any
 import torch
 from transformers import AutoModelForSequenceClassification, AutoTokenizer
 
-from app.ai.email_detector.preprocess import analyze_email_indicators, combine_subject_and_body
+from app.ai.email_detector.preprocess import analyze_email_indicators, model_text
+from app.services.playbook import detect_tactics
 
 DEFAULT_MODEL_DIR = Path(__file__).resolve().parent / "model"
 
@@ -22,6 +23,7 @@ class EmailDetectorService:
         self.model = None
         self.device = torch.device("cpu")
         self.max_length = 256
+        self.decision_threshold = 0.5
         self.model_version = "unavailable"
         self.metadata: dict[str, Any] = {}
         self.loaded = False
@@ -43,6 +45,7 @@ class EmailDetectorService:
             if meta_file.exists():
                 self.metadata = json.loads(meta_file.read_text(encoding="utf-8"))
                 self.model_version = str(self.metadata.get("model_version", "1.0.0"))
+                self.decision_threshold = float(self.metadata.get("decision_threshold", 0.5))
                 self.max_length = int(self.metadata.get("max_length", 256))
             else:
                 self.model_version = "1.0.0"
@@ -61,8 +64,9 @@ class EmailDetectorService:
         sender: str | None = None,
         urls: list[str] | None = None,
     ) -> dict[str, Any]:
-        combined = combine_subject_and_body(subject, body)
+        combined = model_text(subject, body)
         cues = analyze_email_indicators(subject=subject, body=body, sender=sender, explicit_urls=urls)
+        tactics = detect_tactics(subject, body)
         now_iso = datetime.now(timezone.utc).isoformat()
 
         if not self.loaded or self.model is None or self.tokenizer is None:
@@ -110,8 +114,19 @@ class EmailDetectorService:
             probs = torch.softmax(outputs.logits, dim=-1)[0].detach().cpu().numpy()
 
         phishing_prob = float(probs[1])
-        is_phishing = phishing_prob >= 0.5
-        risk_score = round(phishing_prob * 100.0, 2)
+        # The model needs to be this sure before a message is flagged (score 50); scores are stretched to match.
+        cut = self.decision_threshold
+        scaled = phishing_prob / cut * 0.5 if phishing_prob < cut else 0.5 + (phishing_prob - cut) / (1.0 - cut) * 0.5
+        risk_score = round(scaled * 100.0, 2)
+        if tactics:
+            risk_score = max(risk_score, float(tactics[0]["minimum_score"]))
+        elif all(e["feature"] == "linguistic_baseline" for e in cues["evidence"]) and not urls and "http" not in f"{subject} {body}".lower():
+            # Wording alone, with no link, known tactic or other cue: suspicious, but not enough to open an incident.
+            risk_score = min(risk_score, 70.0)
+        is_phishing = risk_score >= 50.0
+        evidence = [
+            {"feature": t["type"], "observation": f"{t['title']}: matched \"{t['matched']}\".", "weight": "high"} for t in tactics
+        ] + cues["evidence"]
 
         recommendations = (
             [
@@ -131,11 +146,12 @@ class EmailDetectorService:
             "model_version": self.model_version,
             "model_status": "model_backed",
             "prediction": "phishing" if is_phishing else "legitimate",
-            "confidence": round(phishing_prob if is_phishing else (1.0 - phishing_prob), 4),
+            "confidence": round((risk_score if is_phishing else 100.0 - risk_score) / 100.0, 4),
             "phishing_probability": round(phishing_prob, 4),
-            "confidence_type": "uncalibrated_softmax_probability",
+            "confidence_type": "uncalibrated_model_score_with_fraud_patterns",
             "risk_score": risk_score,
-            "evidence": cues["evidence"],
+            "tactics": tactics,
+            "evidence": evidence,
             "indicators": cues["indicators"],
             "extracted_urls": cues["extracted_urls"],
             "suspicious_links": cues["suspicious_links"],
@@ -148,9 +164,9 @@ class EmailDetectorService:
             },
             "recommendations": recommendations,
             "limitations": [
-                "NLP classification does not prove maliciousness; combine with URL and header verification.",
+                "Reads wording only and cannot check who really sent the message. English only.",
                 "Urgent or formal security phrasing in legitimate messages can elevate model score.",
-                "Softmax probability is uncalibrated; inputs beyond token limit are truncated.",
+                "The score is not a real-world probability, and only the start of a long message is read.",
             ],
             "timestamp": now_iso,
         }

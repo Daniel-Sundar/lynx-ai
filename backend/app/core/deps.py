@@ -8,6 +8,7 @@ from fastapi import Depends, HTTPException, Request, status
 from fastapi.security import HTTPAuthorizationCredentials, HTTPBearer
 from sqlalchemy.orm import Session
 
+from app.core.client_ip import client_ip
 from app.core.security import decode_token
 from app.database.session import get_db
 from app.models.entities import AuditLog, User
@@ -69,7 +70,7 @@ def record_audit_log(
     details: dict[str, Any] | None = None,
 ) -> None:
     """Persist an audit log record without storing secrets or raw sensitive payloads."""
-    ip_addr = request.client.host if (request and request.client) else None
+    ip_addr = client_ip(request)
     entry = AuditLog(
         user_id=user.id if user else None,
         user_email=user.email if user else None,

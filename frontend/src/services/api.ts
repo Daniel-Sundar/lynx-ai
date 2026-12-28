@@ -44,7 +44,8 @@ async function attemptRefresh(): Promise<string | null> {
         body: JSON.stringify({ refresh_token: refresh }),
       });
       if (!resp.ok) {
-        clearStoredTokens();
+        // Only a real refusal ends the session; a busy or restarting server does not.
+        if (resp.status === 401 || resp.status === 403) clearStoredTokens();
         return null;
       }
       const data = (await resp.json()) as TokenResponse;
@@ -102,7 +103,10 @@ export async function apiRequest<T>(
       let message = `Request failed (${resp.status})`;
       try {
         const errBody = await resp.json();
-        message = errBody.detail || errBody.message || message;
+        // Validation errors arrive as a list of { msg }.
+        message = Array.isArray(errBody.detail)
+          ? errBody.detail.map((d: { msg?: string }) => (d.msg ?? '').replace(/^Value error, /, '')).join(' ')
+          : errBody.detail || errBody.message || message;
       } catch {
         // Keep status message
       }
@@ -116,8 +120,9 @@ export async function apiRequest<T>(
     return (await resp.blob()) as unknown as T;
   } catch (err) {
     if (err instanceof DOMException && err.name === 'AbortError') {
-      throw new ApiError('Request timed out. Verify backend is running.', 408);
+      throw new ApiError('This is taking too long. Please try again.', 408);
     }
+    if (err instanceof TypeError) throw new ApiError('Could not reach LYNX AI. Check your internet connection and try again.', 0);
     throw err;
   } finally {
     window.clearTimeout(timer);
@@ -125,10 +130,10 @@ export async function apiRequest<T>(
 }
 
 export async function downloadProtectedFile(path: string, fallbackName: string) {
-  const { access } = getStoredTokens();
-  const resp = await fetch(`${API_BASE}${path}`, {
-    headers: access ? { Authorization: `Bearer ${access}` } : {},
-  });
+  const get = (token: string | null) =>
+    fetch(`${API_BASE}${path}`, { headers: token ? { Authorization: `Bearer ${token}` } : {} });
+  let resp = await get(getStoredTokens().access);
+  if (resp.status === 401) resp = await get(await attemptRefresh());
   if (!resp.ok) {
     throw new ApiError(`Download failed (${resp.status})`, resp.status);
   }

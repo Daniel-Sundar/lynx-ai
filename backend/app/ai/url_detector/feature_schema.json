@@ -1,31 +1,33 @@
 {
   "model_name": "url_detector",
-  "model_version": "1.1.0-debiased",
+  "model_version": "3.0.0",
   "feature_names": [
-    "domain_length",
-    "has_ip_literal",
-    "has_ipv6_literal",
-    "has_punycode",
+    "sld_length",
+    "sld_entropy",
+    "sld_digit_count",
+    "sld_hyphen_count",
+    "sld_vowel_ratio",
+    "sld_max_consonant_run",
+    "sld_unique_char_ratio",
+    "sld_max_digit_run",
     "subdomain_count",
-    "hyphen_count_domain",
-    "digit_count_domain",
-    "digit_ratio_domain",
-    "domain_entropy",
-    "tld_length",
+    "subdomain_length",
+    "subdomain_digit_count",
+    "subdomain_hyphen_count",
+    "subdomain_max_label_length",
+    "suffix_length",
+    "suffix_label_count",
     "is_suspicious_tld",
     "is_common_tld",
+    "has_ip_literal",
+    "has_punycode",
     "is_shortener",
-    "avg_subdomain_length",
-    "char_continuation_rate",
-    "max_consecutive_digits",
-    "max_consecutive_hyphens",
-    "suspicious_keyword_count",
-    "brand_keyword_in_subdomain",
-    "unique_char_ratio",
-    "dot_count",
-    "has_digit_in_sld"
+    "is_shared_hosting",
+    "lure_word_count",
+    "brand_lookalike",
+    "brand_embedded"
   ],
-  "feature_count": 22,
+  "feature_count": 24,
   "label_mapping": {
     "0": "legitimate",
     "1": "phishing"
@@ -62,5 +64,5 @@
     "legitimate_path_slash_ratio": 0.0,
     "phishing_path_slash_ratio": 0.597
   },
-  "created_at": "2026-12-26T18:03:35.245373+00:00"
+  "created_at": "2026-12-27T16:20:30.373242+00:00"
 }

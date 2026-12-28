@@ -1,4 +1,5 @@
 import React, { useState } from 'react';
+import { Link } from 'react-router-dom';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { Activity, Info } from 'lucide-react';
 import {
@@ -23,7 +24,7 @@ import {
   SyntheticBadge,
 } from '@/components/ui/primitives';
 import { apiRequest } from '@/services/api';
-import type { AnomalyRecord } from '@/types/api';
+import type { AnomalyRecord, AttackStory, DefenseResult } from '@/types/api';
 import { formatDateTime } from '@/lib/utils';
 
 export function BehaviorMonitorPage() {
@@ -50,7 +51,7 @@ export function BehaviorMonitorPage() {
 
   const ingestMut = useMutation({
     mutationFn: () =>
-      apiRequest<{ anomaly: AnomalyRecord }>('/api/v1/behavior/events', {
+      apiRequest<{ anomaly: AnomalyRecord; attack_story: AttackStory | null; defense: DefenseResult }>('/api/v1/behavior/events', {
         method: 'POST',
         body: JSON.stringify(form),
       }),
@@ -79,8 +80,8 @@ export function BehaviorMonitorPage() {
   return (
     <div className="space-y-6">
       <SectionHeader
-        title="Behavioral Monitoring"
-        subtitle="Authorized activity log scoring using Isolation Forest to surface statistical baseline deviations."
+        title="Account activity"
+        subtitle="Check whether sign-ins and downloads look normal."
         action={
           <div className="flex gap-2">
             <Button
@@ -102,7 +103,7 @@ export function BehaviorMonitorPage() {
                 })
               }
             >
-              Normal Sample
+              Normal example
             </Button>
             <Button
               variant="secondary"
@@ -123,7 +124,7 @@ export function BehaviorMonitorPage() {
                 })
               }
             >
-              Anomaly Sample
+              Unusual example
             </Button>
           </div>
         }
@@ -131,53 +132,59 @@ export function BehaviorMonitorPage() {
 
       <div className="rounded-lg border border-amber-500/25 bg-amber-500/5 px-4 py-2.5 text-xs text-amber-200">
         <Info className="mr-1.5 inline h-3.5 w-3.5 text-amber-400" />
-        An anomaly indicates a <strong>statistical deviation from baseline behavior</strong> — it is not automatic proof of an attack. Only authorized logs should be submitted.
+        <strong>Unusual does not always mean an attack.</strong> Only authorized logs should be submitted.
       </div>
+
+      {(ingestMut.data?.defense.actions.length ?? 0) > 0 && (
+        <Link to="/defense" className="block rounded-lg border border-red-500/40 bg-red-500/10 px-4 py-2.5 text-xs text-red-200 hover:bg-red-500/15">
+          {ingestMut.data?.attack_story?.title}: LYNX AI suggests a block. Review it in Autonomous Defense
+        </Link>
+      )}
 
       {ingestMut.error && <ErrorBanner message={(ingestMut.error as Error).message} />}
 
       <div className="grid gap-4 lg:grid-cols-3">
         <Card className="space-y-3 lg:col-span-2">
-          <h2 className="text-sm font-semibold text-slate-100">Submit Authorized Activity Event</h2>
+          <h2 className="text-sm font-semibold text-slate-100">Check some activity</h2>
           <div className="grid gap-3 sm:grid-cols-3">
             <div>
-              <label className="mb-1 block text-[11px] text-slate-400">Actor ID</label>
-              <Input
+              <label htmlFor="behaviormonitor-account-name" className="mb-1 block text-xs text-slate-400">Account name</label>
+              <Input id="behaviormonitor-account-name"
                 value={form.actor_id}
                 onChange={(e) => setForm({ ...form, actor_id: e.target.value })}
               />
             </div>
             <div>
-              <label className="mb-1 block text-[11px] text-slate-400">Event Type</label>
-              <Select
+              <label htmlFor="behaviormonitor-what-happened" className="mb-1 block text-xs text-slate-400">What happened</label>
+              <Select id="behaviormonitor-what-happened"
                 value={form.event_type}
                 onChange={(e) => setForm({ ...form, event_type: e.target.value })}
               >
-                <option value="login">login</option>
-                <option value="failed_auth">failed_auth</option>
-                <option value="session_activity">session_activity</option>
-                <option value="resource_access">resource_access</option>
-                <option value="data_export">data_export</option>
+                <option value="login">Sign-in</option>
+                <option value="failed_auth">Failed sign-in</option>
+                <option value="session_activity">General use</option>
+                <option value="resource_access">Opened a file or system</option>
+                <option value="data_export">Download or export</option>
               </Select>
             </div>
             <div>
-              <label className="mb-1 block text-[11px] text-slate-400">Resource</label>
-              <Input
+              <label htmlFor="behaviormonitor-where" className="mb-1 block text-xs text-slate-400">Where</label>
+              <Input id="behaviormonitor-where"
                 value={form.resource}
                 onChange={(e) => setForm({ ...form, resource: e.target.value })}
               />
             </div>
             <div>
-              <label className="mb-1 block text-[11px] text-slate-400">Failed Logins</label>
-              <Input
+              <label htmlFor="behaviormonitor-failed-sign-ins" className="mb-1 block text-xs text-slate-400">Failed sign-ins</label>
+              <Input id="behaviormonitor-failed-sign-ins"
                 type="number"
                 value={form.failed_login_count}
                 onChange={(e) => setForm({ ...form, failed_login_count: Number(e.target.value) })}
               />
             </div>
             <div>
-              <label className="mb-1 block text-[11px] text-slate-400">Hour of Day (0-23.9)</label>
-              <Input
+              <label htmlFor="behaviormonitor-hour-of-the-day-to" className="mb-1 block text-xs text-slate-400">Hour of the day (0 to 23.9)</label>
+              <Input id="behaviormonitor-hour-of-the-day-to"
                 type="number"
                 step="0.1"
                 value={form.hour_of_day}
@@ -185,8 +192,8 @@ export function BehaviorMonitorPage() {
               />
             </div>
             <div>
-              <label className="mb-1 block text-[11px] text-slate-400">Access Freq / hr</label>
-              <Input
+              <label htmlFor="behaviormonitor-actions-per-hour" className="mb-1 block text-xs text-slate-400">Actions per hour</label>
+              <Input id="behaviormonitor-actions-per-hour"
                 type="number"
                 value={form.access_frequency_per_hour}
                 onChange={(e) =>
@@ -195,8 +202,8 @@ export function BehaviorMonitorPage() {
               />
             </div>
             <div>
-              <label className="mb-1 block text-[11px] text-slate-400">Session Duration (min)</label>
-              <Input
+              <label htmlFor="behaviormonitor-length-in-minutes" className="mb-1 block text-xs text-slate-400">Length in minutes</label>
+              <Input id="behaviormonitor-length-in-minutes"
                 type="number"
                 value={form.session_duration_minutes}
                 onChange={(e) =>
@@ -205,8 +212,8 @@ export function BehaviorMonitorPage() {
               />
             </div>
             <div>
-              <label className="mb-1 block text-[11px] text-slate-400">Unique Resources</label>
-              <Input
+              <label htmlFor="behaviormonitor-files-or-systems-opened" className="mb-1 block text-xs text-slate-400">Files or systems opened</label>
+              <Input id="behaviormonitor-files-or-systems-opened"
                 type="number"
                 value={form.unique_resources_accessed}
                 onChange={(e) =>
@@ -215,8 +222,8 @@ export function BehaviorMonitorPage() {
               />
             </div>
             <div>
-              <label className="mb-1 block text-[11px] text-slate-400">Data Transfer (MB)</label>
-              <Input
+              <label htmlFor="behaviormonitor-data-moved-mb" className="mb-1 block text-xs text-slate-400">Data moved (MB)</label>
+              <Input id="behaviormonitor-data-moved-mb"
                 type="number"
                 step="0.1"
                 value={form.bytes_transferred_mb}
@@ -232,16 +239,16 @@ export function BehaviorMonitorPage() {
                 onChange={(e) => setForm({ ...form, is_synthetic: e.target.checked })}
                 className="accent-cyan-400"
               />
-              Mark as synthetic test event
+              This is only a test
             </label>
             <Button loading={ingestMut.isPending} onClick={() => ingestMut.mutate()}>
-              <Activity className="h-4 w-4" /> Score Event with Isolation Forest
+              <Activity className="h-4 w-4" /> Check it
             </Button>
           </div>
         </Card>
 
         <Card>
-          <h2 className="mb-3 text-sm font-semibold text-slate-100">Anomaly Score Timeline</h2>
+          <h2 className="mb-3 text-sm font-semibold text-slate-100">How unusual (0 to 100)</h2>
           <div className="h-56">
             <ResponsiveContainer width="100%" height="100%">
               <BarChart data={chartData}>
@@ -268,7 +275,7 @@ export function BehaviorMonitorPage() {
       </div>
 
       <Card>
-        <h2 className="mb-3 text-sm font-semibold text-slate-100">Scored Events & Feature Deviations</h2>
+        <h2 className="mb-3 text-sm font-semibold text-slate-100">Recent activity</h2>
         <div className="space-y-3">
           {items.map((a) => (
             <div
@@ -294,10 +301,10 @@ export function BehaviorMonitorPage() {
                       statusMut.mutate({ id: a.id, investigation_status: e.target.value })
                     }
                   >
-                    <option value="open">open</option>
-                    <option value="reviewing">reviewing</option>
-                    <option value="benign_baseline">benign_baseline</option>
-                    <option value="escalated">escalated</option>
+                    <option value="open">New</option>
+                    <option value="reviewing">Being checked</option>
+                    <option value="benign_baseline">Normal</option>
+                    <option value="escalated">Escalated</option>
                   </Select>
                 </div>
               </div>
@@ -307,7 +314,7 @@ export function BehaviorMonitorPage() {
                   {a.unusual_features.map((f) => (
                     <span
                       key={f.feature}
-                      className="rounded-md border border-orange-500/30 bg-orange-500/10 px-2 py-1 font-mono text-[10px] text-orange-300"
+                      className="rounded-md border border-orange-500/30 bg-orange-500/10 px-2 py-1 font-mono text-xs text-orange-300"
                     >
                       {f.feature}: {f.value} (avg {f.baseline_mean}, z={f.z_score > 0 ? '+' : ''}
                       {f.z_score})
@@ -315,7 +322,7 @@ export function BehaviorMonitorPage() {
                   ))}
                 </div>
               )}
-              <div className="mt-2 text-[10px] text-slate-500">
+              <div className="mt-2 text-xs text-slate-400">
                 Model: v{a.model_version} ({a.model_status}) · {formatDateTime(a.created_at)}
               </div>
             </div>

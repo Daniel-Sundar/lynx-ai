@@ -5,12 +5,12 @@ import {
   Activity,
   AlertOctagon,
   ArrowRight,
-  Cpu,
   FlaskConical,
   Link2,
   MailWarning,
   Radar,
   ShieldAlert,
+  ShieldCheck,
 } from 'lucide-react';
 import {
   Area,
@@ -36,6 +36,7 @@ import {
   StatusBadge,
   SyntheticBadge,
 } from '@/components/ui/primitives';
+import { useAuth } from '@/hooks/useAuth';
 import { apiRequest } from '@/services/api';
 import type { DashboardOverview } from '@/types/api';
 import { formatDateTime } from '@/lib/utils';
@@ -50,6 +51,7 @@ const SEVERITY_COLORS: Record<string, string> = {
 const CAT_COLORS = ['#22D3EE', '#8B5CF6', '#F59E0B', '#22C55E', '#EF4444'];
 
 export function DashboardPage() {
+  const { user } = useAuth();
   const [includeSynthetic, setIncludeSynthetic] = useState(true);
 
   const overview = useQuery({
@@ -79,21 +81,21 @@ export function DashboardPage() {
   const models = overview.data?.model_health?.models || {};
 
   const kpiCards = [
-    { label: 'Total Analyses', value: kpis?.total_analyses ?? 0, icon: Radar, color: 'text-cyan-400' },
-    { label: 'Threats Detected', value: kpis?.threats_detected ?? 0, icon: ShieldAlert, color: 'text-orange-400' },
-    { label: 'Critical Alerts', value: kpis?.critical_alerts ?? 0, icon: AlertOctagon, color: 'text-red-400' },
-    { label: 'Phishing Emails', value: kpis?.phishing_detections ?? 0, icon: MailWarning, color: 'text-violet-400' },
-    { label: 'Suspicious URLs', value: kpis?.suspicious_urls ?? 0, icon: Link2, color: 'text-cyan-300' },
-    { label: 'Behavior Anomalies', value: kpis?.behavioral_anomalies ?? 0, icon: Activity, color: 'text-amber-400' },
-    { label: 'Open Incidents', value: kpis?.open_incidents ?? 0, icon: ShieldAlert, color: 'text-rose-400' },
-    { label: 'Avg Risk Score', value: kpis?.average_risk_score ?? 0, icon: Cpu, color: 'text-emerald-400' },
+    { label: 'Checks', value: kpis?.total_analyses ?? 0, icon: Radar, color: 'text-cyan-400' },
+    { label: 'Dangerous or suspicious', value: kpis?.threats_detected ?? 0, icon: ShieldAlert, color: 'text-orange-400' },
+    { label: 'Most dangerous', value: kpis?.critical_alerts ?? 0, icon: AlertOctagon, color: 'text-red-400' },
+    { label: 'Fake messages', value: kpis?.phishing_detections ?? 0, icon: MailWarning, color: 'text-violet-400' },
+    { label: 'Bad links', value: kpis?.suspicious_urls ?? 0, icon: Link2, color: 'text-cyan-300' },
+    { label: 'Unusual activity', value: kpis?.behavioral_anomalies ?? 0, icon: Activity, color: 'text-amber-400' },
+    { label: 'Open cases', value: kpis?.open_incidents ?? 0, icon: ShieldAlert, color: 'text-rose-400' },
+    { label: 'Blocked now', value: overview.data?.defense.active_blocks ?? 0, icon: ShieldCheck, color: 'text-emerald-400' },
   ];
 
   return (
     <div className="space-y-6">
       <SectionHeader
-        title="SOC Command Center"
-        subtitle="Real-time threat posture, AI model readiness, and recent security investigations."
+        title="Statistics"
+        subtitle="Checks, threats and cases in numbers."
         action={
           <div className="flex flex-wrap items-center gap-2">
             <button
@@ -105,36 +107,31 @@ export function DashboardPage() {
               }`}
             >
               <FlaskConical className="h-3.5 w-3.5" />
-              {includeSynthetic ? 'Showing Synthetic Demo' : 'Real Data Only'}
+              {includeSynthetic ? 'Showing examples' : 'Real data only'}
             </button>
-            <Link to="/scanner">
+            <Link to="/">
               <Button size="sm">
-                <Radar className="h-3.5 w-3.5" /> New Threat Scan
+                <Radar className="h-3.5 w-3.5" /> New check
               </Button>
             </Link>
           </div>
         }
       />
 
-      {overview.error && <ErrorBanner message={(overview.error as Error).message} />}
-
-      {overview.data?.contains_synthetic_data && includeSynthetic && (
-        <div className="flex items-center gap-2 rounded-lg border border-amber-500/30 bg-amber-500/5 px-4 py-2.5 text-xs text-amber-200">
-          <FlaskConical className="h-4 w-4 shrink-0 text-amber-400" />
-          <span>
-            Dashboard currently includes <strong>{kpis?.synthetic_analyses}</strong> clearly labeled{' '}
-            <em>synthetic demonstration</em> record(s) seeded for walkthrough purposes. Toggle{' '}
-            <strong>Real Data Only</strong> above to inspect exclusively live user-submitted scans.
-          </span>
-        </div>
+      {user?.role !== 'viewer' && (overview.data?.defense.waiting_for_review ?? 0) > 0 && (
+        <Link to="/defense" className="flex items-center gap-2 rounded-lg border border-red-500/40 bg-red-500/10 px-4 py-2.5 text-xs text-red-200 hover:bg-red-500/15">
+          <ShieldAlert className="h-4 w-4" /> {overview.data?.defense.waiting_for_review} waiting for your decision
+        </Link>
       )}
+
+      {overview.error && <ErrorBanner message={(overview.error as Error).message} />}
 
       {/* KPI Grid */}
       <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
         {kpiCards.map(({ label, value, icon: Icon, color }) => (
           <Card key={label} className="lynx-card-hover p-4">
             <div className="flex items-center justify-between">
-              <span className="text-[11px] font-medium uppercase tracking-wider text-slate-400">
+              <span className="text-xs font-medium uppercase tracking-wider text-slate-400">
                 {label}
               </span>
               <Icon className={`h-4 w-4 ${color}`} />
@@ -153,8 +150,8 @@ export function DashboardPage() {
         <Card className="lg:col-span-2">
           <div className="mb-4 flex items-center justify-between">
             <div>
-              <h2 className="text-sm font-semibold text-slate-100">Detection Activity (10 Days)</h2>
-              <p className="text-xs text-slate-400">Total analyses vs. high/critical threats</p>
+              <h2 className="text-sm font-semibold text-slate-100">Last 10 days</h2>
+              <p className="text-xs text-slate-400">All checks, and the dangerous ones</p>
             </div>
           </div>
           <div className="h-64">
@@ -189,8 +186,8 @@ export function DashboardPage() {
         </Card>
 
         <Card>
-          <h2 className="text-sm font-semibold text-slate-100">Severity Distribution</h2>
-          <p className="mb-3 text-xs text-slate-400">Stored assessments by severity band</p>
+          <h2 className="text-sm font-semibold text-slate-100">How serious</h2>
+          <p className="mb-3 text-xs text-slate-400">All checks by level</p>
           <div className="h-52">
             <ResponsiveContainer width="100%" height="100%">
               <PieChart>
@@ -221,7 +218,7 @@ export function DashboardPage() {
               </PieChart>
             </ResponsiveContainer>
           </div>
-          <div className="mt-1 flex flex-wrap justify-center gap-3 text-[11px]">
+          <div className="mt-1 flex flex-wrap justify-center gap-3 text-xs">
             {(dist.data?.by_severity || []).map((s) => (
               <div key={s.key} className="flex items-center gap-1.5 text-slate-300">
                 <span
@@ -240,8 +237,8 @@ export function DashboardPage() {
       {/* Category chart + AI Model Health */}
       <div className="grid gap-4 lg:grid-cols-3">
         <Card>
-          <h2 className="text-sm font-semibold text-slate-100">Threat Categories</h2>
-          <p className="mb-3 text-xs text-slate-400">Distribution by analysis pipeline</p>
+          <h2 className="text-sm font-semibold text-slate-100">What was checked</h2>
+          <p className="mb-3 text-xs text-slate-400">Checks by type</p>
           <div className="h-52">
             <ResponsiveContainer width="100%" height="100%">
               <BarChart data={dist.data?.by_category || []}>
@@ -269,47 +266,47 @@ export function DashboardPage() {
         <Card className="lg:col-span-2">
           <div className="mb-3 flex items-center justify-between">
             <div>
-              <h2 className="text-sm font-semibold text-slate-100">AI Model Health & Readiness</h2>
+              <h2 className="text-sm font-semibold text-slate-100">AI checkers</h2>
               <p className="text-xs text-slate-400">
                 Loaded inference services ({overview.data?.model_health.loaded_count ?? 0}/
-                {overview.data?.model_health.total_models ?? 3} active)
+                {overview.data?.model_health.total_models ?? 4} active)
               </p>
             </div>
             <Link to="/settings" className="text-xs text-cyan-400 hover:underline">
               Configure <ArrowRight className="inline h-3 w-3" />
             </Link>
           </div>
-          <div className="grid gap-3 sm:grid-cols-3">
+          <div className="grid gap-3 sm:grid-cols-2">
             {Object.entries(models).map(([key, m]) => (
               <div key={key} className="rounded-xl border border-slate-800 bg-[#080B14]/70 p-3.5">
                 <div className="flex items-start justify-between gap-2">
-                  <span className="font-mono text-[11px] text-cyan-300">{key}</span>
+                  <span className="font-mono text-xs text-cyan-300">{key}</span>
                   <StatusBadge status={m.status} />
                 </div>
                 <div className="mt-2 text-xs font-semibold text-slate-100">{m.display_name}</div>
-                <div className="mt-1 text-[11px] text-slate-400">{m.dataset}</div>
-                <div className="mt-2 text-[10px] font-mono text-slate-500">
+                <div className="mt-1 text-xs text-slate-400">{m.dataset}</div>
+                <div className="mt-2 text-xs font-mono text-slate-400">
                   v{m.version} {m.device ? `· ${m.device}` : ''}
                 </div>
-                {m.load_error && <p className="mt-1 text-[10px] text-rose-400">{m.load_error}</p>}
+                {m.load_error && <p className="mt-1 text-xs text-rose-400">{m.load_error}</p>}
               </div>
             ))}
           </div>
         </Card>
       </div>
 
-      {/* Recent Events Table + Recent Investigations */}
+      {/* Recent Events Table + Recent cases */}
       <div className="grid gap-4 lg:grid-cols-3">
         <Card className="lg:col-span-2">
           <div className="mb-3 flex items-center justify-between">
-            <h2 className="text-sm font-semibold text-slate-100">Recent Security Events</h2>
-            <Link to="/scanner" className="text-xs text-cyan-400 hover:underline">
-              Open scanner
+            <h2 className="text-sm font-semibold text-slate-100">Recent checks</h2>
+            <Link to="/" className="text-xs text-cyan-400 hover:underline">
+              New check
             </Link>
           </div>
           <div className="overflow-x-auto">
             <table className="w-full text-left text-xs">
-              <thead className="border-b border-slate-800 text-[10px] uppercase tracking-wider text-slate-400">
+              <thead className="border-b border-slate-800 text-xs uppercase tracking-wider text-slate-400">
                 <tr>
                   <th className="py-2 pr-3">Type</th>
                   <th className="py-2 pr-3">Target / Summary</th>
@@ -342,9 +339,9 @@ export function DashboardPage() {
 
         <Card>
           <div className="mb-3 flex items-center justify-between">
-            <h2 className="text-sm font-semibold text-slate-100">Recent Investigations</h2>
+            <h2 className="text-sm font-semibold text-slate-100">Recent cases</h2>
             <Link to="/incidents" className="text-xs text-cyan-400 hover:underline">
-              All incidents
+              All cases
             </Link>
           </div>
           <div className="space-y-2.5">
@@ -359,7 +356,7 @@ export function DashboardPage() {
                   <SeverityBadge severity={inc.severity} />
                 </div>
                 <div className="mt-1.5 text-xs font-semibold text-slate-100">{inc.title}</div>
-                <div className="mt-0.5 text-[11px] text-slate-400">
+                <div className="mt-0.5 text-xs text-slate-400">
                   {inc.category} · {formatDateTime(inc.updated_at)}
                 </div>
               </Link>

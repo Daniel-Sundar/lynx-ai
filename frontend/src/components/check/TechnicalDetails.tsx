@@ -1,25 +1,6 @@
-import React, { useState } from 'react';
-import { useNavigate } from 'react-router-dom';
-import {
-  AlertCircle,
-  Bot,
-  CheckCircle2,
-  Cpu,
-  Info,
-  ShieldAlert,
-  ShieldCheck,
-} from 'lucide-react';
-import {
-  Badge,
-  Button,
-  Card,
-  RiskGauge,
-  SeverityBadge,
-  StatusBadge,
-  SyntheticBadge,
-} from '@/components/ui/primitives';
-import { apiRequest } from '@/services/api';
-import type { AnalysisRecord } from '@/types/api';
+import { AlertCircle, Cpu, Info, ShieldCheck } from 'lucide-react';
+import { Badge, RiskGauge, StatusBadge } from '@/components/ui/primitives';
+import type { AnalysisRecord, AttackStory } from '@/types/api';
 import { formatDateTime } from '@/lib/utils';
 
 interface Contribution {
@@ -29,12 +10,8 @@ interface Contribution {
   direction: string;
 }
 
-export function AnalysisResultCard({ result }: { result: AnalysisRecord }) {
-  const navigate = useNavigate();
-  const [creating, setCreating] = useState(false);
-  const [createdId, setCreatedId] = useState<string | null>(null);
-  const [err, setErr] = useState<string | null>(null);
-
+/** Scores, model output and raw indicators, for people who want to verify a result. */
+export function TechnicalDetails({ result }: { result: AnalysisRecord }) {
   const rawContribs = (
     (result.raw_result?.feature_contributions as Contribution[] | undefined) ||
     ((result.raw_result?.url as Record<string, unknown> | undefined)?.feature_contributions as
@@ -43,110 +20,61 @@ export function AnalysisResultCard({ result }: { result: AnalysisRecord }) {
     []
   );
 
-  const handleEscalateIncident = async () => {
-    setCreating(true);
-    setErr(null);
-    try {
-      const inc = await apiRequest<{ id: string }>('/api/v1/incidents', {
-        method: 'POST',
-        body: JSON.stringify({
-          title: `[${result.analysis_type.toUpperCase()}] ${result.classification} — ${result.input_summary.slice(0, 100)}`,
-          description: result.explanation,
-          severity: ['low', 'moderate', 'high', 'critical'].includes(result.severity)
-            ? result.severity
-            : 'moderate',
-          category:
-            result.analysis_type === 'email'
-              ? 'Phishing'
-              : result.analysis_type === 'url'
-                ? 'Suspicious URL'
-                : result.analysis_type === 'behavior'
-                  ? 'Behavioral Anomaly'
-                  : 'Correlated Threat',
-          source: `LYNX AI (${result.model_name})`,
-          related_analysis_id: result.id,
-          related_indicators: result.indicators.slice(0, 15),
-          is_synthetic: result.is_synthetic,
-        }),
-      });
-      setCreatedId(inc.id);
-    } catch (e) {
-      setErr(e instanceof Error ? e.message : 'Failed to create incident.');
-    } finally {
-      setCreating(false);
-    }
-  };
+  const features = (result.raw_result?.features as Record<string, number> | undefined) ?? null;
+  const log = result.raw_result?.log as { examples: Array<{ row: number; finding: string; source: string; score: number; text?: string }> } | undefined;
+  const story = result.raw_result?.attack_story as AttackStory | null | undefined;
 
   return (
-    <Card className="space-y-5 border-cyan-500/25">
-      {/* Top summary */}
-      <div className="flex flex-col gap-4 border-b border-slate-800 pb-4 sm:flex-row sm:items-center sm:justify-between">
-        <div className="flex items-center gap-4">
-          <RiskGauge score={result.model_status === 'unavailable' ? null : result.risk_score} />
-          <div>
-            <div className="flex flex-wrap items-center gap-2">
-              <SeverityBadge severity={result.severity} />
-              <StatusBadge status={result.model_status} />
-              {result.is_synthetic && <SyntheticBadge />}
-            </div>
-            <h3 className="mt-2 text-lg font-bold capitalize text-slate-50">
-              {result.classification.replace(/_/g, ' ')}
-            </h3>
-            <p className="mt-0.5 text-xs text-slate-400">
-              Model: <span className="font-mono text-cyan-300">{result.model_name}</span>{' '}
-              <span className="text-slate-500">v{result.model_version}</span> ·{' '}
-              {formatDateTime(result.created_at)}
-            </p>
-          </div>
-        </div>
-        <div className="flex flex-wrap gap-2">
-          <Button
-            variant="secondary"
-            size="sm"
-            onClick={() => navigate(`/copilot?analysis=${result.id}`)}
-          >
-            <Bot className="h-3.5 w-3.5" /> Ask Copilot
-          </Button>
-          {createdId ? (
-            <Button variant="secondary" size="sm" onClick={() => navigate(`/incidents?id=${createdId}`)}>
-              <CheckCircle2 className="h-3.5 w-3.5 text-emerald-400" /> View Incident
-            </Button>
-          ) : (
-            <Button variant="primary" size="sm" loading={creating} onClick={handleEscalateIncident}>
-              <ShieldAlert className="h-3.5 w-3.5" /> Create Incident
-            </Button>
-          )}
+    <div className="space-y-5">
+      <div className="flex items-center gap-4">
+        <RiskGauge score={result.model_status === 'unavailable' ? null : result.risk_score} />
+        <div className="space-y-1 text-xs text-slate-400">
+          <StatusBadge status={result.model_status} />
+          <p>Model: <span className="font-mono text-cyan-300">{result.model_name}</span> v{result.model_version} · {formatDateTime(result.created_at)}</p>
+          {story && <p>MITRE ATT&CK: {story.mitre}</p>}
         </div>
       </div>
-
-      {err && <p className="text-xs text-red-400">{err}</p>}
 
       {/* Confidence + explanation */}
       <div className="grid gap-4 md:grid-cols-3">
         <div className="rounded-lg border border-slate-800 bg-[#080B14]/70 p-3.5">
-          <div className="flex items-center gap-1.5 text-[11px] uppercase tracking-wider text-slate-400">
-            <Cpu className="h-3.5 w-3.5 text-cyan-400" /> Model Confidence
+          <div className="flex items-center gap-1.5 text-xs uppercase tracking-wider text-slate-400">
+            <Cpu className="h-3.5 w-3.5 text-cyan-400" /> Score Certainty
           </div>
           <div className="mt-1 text-2xl font-bold text-slate-50">
             {result.confidence !== null && result.confidence !== undefined
               ? `${(result.confidence * 100).toFixed(1)}%`
               : 'N/A'}
           </div>
-          <div className="mt-0.5 text-[11px] text-slate-500">
+          <div className="mt-0.5 text-xs text-slate-400">
             {result.confidence_type.replace(/_/g, ' ')}
           </div>
         </div>
         <div className="rounded-lg border border-slate-800 bg-[#080B14]/70 p-3.5 md:col-span-2">
-          <div className="text-[11px] uppercase tracking-wider text-slate-400">Assessment Explanation</div>
+          <div className="text-xs uppercase tracking-wider text-slate-400">Assessment Explanation</div>
           <p className="mt-1.5 text-sm leading-relaxed text-slate-200">{result.explanation}</p>
         </div>
       </div>
+
+      {log && log.examples.length > 0 && (
+        <div className="overflow-x-auto">
+          <h4 className="mb-2 text-xs font-semibold uppercase tracking-wider text-cyan-300">Rows that stood out most</h4>
+          <table className="w-full text-left text-xs text-slate-300">
+            <thead className="text-slate-400"><tr><th className="py-1.5 pr-4">Row</th><th className="py-1.5 pr-4">Finding</th><th className="py-1.5 pr-4">From</th><th className="py-1.5 pr-4">Score</th><th className="py-1.5">Request</th></tr></thead>
+            <tbody className="divide-y divide-slate-800/60">
+              {log.examples.map((e) => (
+                <tr key={e.row}><td className="py-1.5 pr-4">{e.row}</td><td className="py-1.5 pr-4">{e.finding}</td><td className="py-1.5 pr-4">{e.source || '-'}</td><td className="py-1.5 pr-4">{e.score}</td><td className="py-1.5 font-mono [overflow-wrap:anywhere]">{e.text ?? '-'}</td></tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+      )}
 
       {/* TreeSHAP Feature Contributions (XGBoost URL model) */}
       {rawContribs.length > 0 && (
         <div>
           <h4 className="mb-2 text-xs font-semibold uppercase tracking-wider text-cyan-300">
-            Top TreeSHAP Feature Contributions (XGBoost)
+            What moved the model score (TreeSHAP)
           </h4>
           <div className="space-y-1.5">
             {rawContribs.slice(0, 6).map((c) => {
@@ -157,7 +85,7 @@ export function AnalysisResultCard({ result }: { result: AnalysisRecord }) {
                   <span className="col-span-4 truncate font-mono text-slate-300 sm:col-span-3">
                     {c.feature}
                   </span>
-                  <span className="col-span-2 text-right font-mono text-slate-500">
+                  <span className="col-span-2 text-right font-mono text-slate-400">
                     {c.value}
                   </span>
                   <div className="col-span-4 h-2 overflow-hidden rounded-full bg-slate-800 sm:col-span-5">
@@ -176,7 +104,7 @@ export function AnalysisResultCard({ result }: { result: AnalysisRecord }) {
               );
             })}
           </div>
-          <p className="mt-1.5 text-[11px] text-slate-500">
+          <p className="mt-1.5 text-xs text-slate-400">
             Positive values push the model toward phishing classification; negative values push toward legitimate. Feature contributions explain model behavior and do not prove causation.
           </p>
         </div>
@@ -234,7 +162,7 @@ export function AnalysisResultCard({ result }: { result: AnalysisRecord }) {
               </h4>
               <div className="flex flex-wrap gap-1.5">
                 {result.indicators.map((ind) => (
-                  <Badge key={ind} className="border-slate-700 bg-slate-800/80 font-mono text-[10px] normal-case text-slate-200">
+                  <Badge key={ind} className="border-slate-700 bg-slate-800/80 font-mono text-xs normal-case text-slate-200">
                     {ind}
                   </Badge>
                 ))}
@@ -257,6 +185,20 @@ export function AnalysisResultCard({ result }: { result: AnalysisRecord }) {
           </ul>
         </div>
       )}
-    </Card>
+
+      {features && (
+        <div>
+          <h4 className="mb-2 text-xs font-semibold uppercase tracking-wider text-slate-300">Address measurements</h4>
+          <dl className="grid grid-cols-2 gap-x-6 text-xs sm:grid-cols-3">
+            {['url_length', 'domain_length', 'subdomain_count', 'is_https', 'has_ip_literal', 'url_entropy', 'domain_entropy', 'digit_ratio_url', 'suspicious_keyword_count'].map((k) => (
+              <div key={k} className="flex justify-between gap-2 border-b border-slate-800 py-1.5">
+                <dt className="truncate font-mono text-slate-400">{k}</dt>
+                <dd className="font-semibold text-slate-100">{features[k] == null ? '—' : Number.isInteger(features[k]) ? features[k] : features[k].toFixed(2)}</dd>
+              </div>
+            ))}
+          </dl>
+        </div>
+      )}
+    </div>
   );
 }

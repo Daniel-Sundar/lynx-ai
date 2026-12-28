@@ -11,8 +11,9 @@ from datetime import datetime, timedelta, timezone
 
 from sqlalchemy.orm import Session
 
-from app.core.config import get_settings
-from app.core.security import hash_password
+from app.core.config import Settings, get_settings
+from app.core.passwords import check_password_strength
+from app.core.security import hash_password, verify_password
 from app.models.entities import (
     Analysis,
     AnomalyResult,
@@ -90,8 +91,9 @@ def ensure_roles_and_providers(db: Session) -> dict[str, Role]:
     # Model registry baseline entries
     model_specs = [
         ("url_detector", "XGBoost Phishing URL Detector", "xgboost_classifier", "1.0.0", "UCI PhiUSIIL Phishing URL Dataset"),
-        ("email_detector", "DistilBERT Phishing Email Detector", "distilbert_sequence_classifier", "1.0.0", "drorrabin/phishing_emails-data"),
+        ("email_detector", "DistilBERT Phishing Email Detector", "distilbert_sequence_classifier", "2.0.0", "Public email corpora + synthetic modern templates"),
         ("anomaly_detector", "Isolation Forest Behavioral Detector", "isolation_forest", "1.0.0", "Synthetic Authorized Activity Baseline"),
+        ("log_detector", "Log and File Checkers", "mixed", "1.0.0", "Public intrusion, malware and web attack datasets"),
     ]
     for mname, dname, mtype, ver, dset in model_specs:
         if db.query(ModelRegistry).filter(ModelRegistry.model_name == mname).first() is None:
@@ -139,6 +141,36 @@ def ensure_default_users(db: Session, roles: dict[str, Role]) -> tuple[User, Use
 
     db.commit()
     return admin, analyst
+
+
+def ensure_bootstrap_admin(db: Session, roles: dict[str, Role]) -> None:
+    """Create the first administrator from the environment, if there is none."""
+    s = get_settings()
+    if not (s.bootstrap_admin_email and s.bootstrap_admin_password):
+        return
+    if db.query(User).filter(User.role_id == roles["admin"].id, User.is_active.is_(True)).first():
+        return
+    check_password_strength(s.bootstrap_admin_password, s.bootstrap_admin_email)
+    email = s.bootstrap_admin_email.lower().strip()
+    user = db.query(User).filter(User.email == email).first()
+    if user is None:
+        user = User(email=email, full_name="Administrator", department="Security Operations", role_id=roles["admin"].id, password_hash="")
+        db.add(user)
+    user.role_id, user.is_active = roles["admin"].id, True
+    user.password_hash = hash_password(s.bootstrap_admin_password)
+    db.commit()
+
+
+def disable_demo_accounts(db: Session) -> None:
+    """With demo mode off, switch off leftover demo accounts that still use the public passwords."""
+    fields = Settings.model_fields
+    for role in ("admin", "analyst"):
+        email, password = fields[f"demo_{role}_email"].default, fields[f"demo_{role}_password"].default
+        user = db.query(User).filter(User.email == email, User.is_active.is_(True)).first()
+        if user and verify_password(password, user.password_hash):
+            user.is_active = False
+            print(f"[LYNX AI] Disabled demo account {email}: it still used its public password.")
+    db.commit()
 
 
 def seed_synthetic_demo_data(db: Session, admin: User, analyst: User) -> None:
@@ -708,6 +740,9 @@ def seed_synthetic_demo_data(db: Session, admin: User, analyst: User) -> None:
 def run_seed(db: Session) -> None:
     settings = get_settings()
     roles = ensure_roles_and_providers(db)
-    admin, analyst = ensure_default_users(db, roles)
+    ensure_bootstrap_admin(db, roles)
     if settings.seed_demo_data:
+        admin, analyst = ensure_default_users(db, roles)
         seed_synthetic_demo_data(db, admin, analyst)
+    else:
+        disable_demo_accounts(db)

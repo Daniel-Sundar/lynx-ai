@@ -5,7 +5,8 @@ from __future__ import annotations
 from fastapi import APIRouter, Depends, HTTPException, Request, status
 from sqlalchemy.orm import Session
 
-from app.core.deps import get_current_user, record_audit_log
+from app.core.config import get_settings
+from app.core.deps import get_current_user, record_audit_log, require_roles
 from app.core.security import (
     create_access_token,
     create_refresh_token,
@@ -19,6 +20,7 @@ from app.core.security import (
 from app.database.session import get_db
 from app.models.entities import RefreshToken, Role, User
 from app.schemas import (
+    AdminUserUpdate,
     LoginRequest,
     LogoutRequest,
     RefreshRequest,
@@ -69,8 +71,19 @@ def _issue_tokens(db: Session, user: User) -> TokenResponse:
     )
 
 
+@router.get("/config")
+def auth_config():
+    """What the sign-in page may offer. Demo credentials appear only when demo accounts exist."""
+    s = get_settings()
+    demo = {"email": s.demo_analyst_email, "password": s.demo_analyst_password} if s.seed_demo_data else None
+    return {"allow_registration": s.allow_registration, "signup_role": s.signup_role, "demo_account": demo}
+
+
 @router.post("/register", response_model=TokenResponse, status_code=status.HTTP_201_CREATED)
 def register(payload: RegisterRequest, request: Request, db: Session = Depends(get_db)):
+    settings = get_settings()
+    if not settings.allow_registration:
+        raise HTTPException(status_code=403, detail="Sign-up is closed. Ask an administrator for an account.")
     email = payload.email.lower().strip()
     if db.query(User).filter(User.email == email).first() is not None:
         raise HTTPException(
@@ -78,17 +91,13 @@ def register(payload: RegisterRequest, request: Request, db: Session = Depends(g
             detail="An account with this email address already exists.",
         )
 
-    analyst_role = db.query(Role).filter(Role.name == "analyst").first()
-    if analyst_role is None:
-        analyst_role = Role(name="analyst", description="Security Analyst", permissions={"scan": True, "incidents": True})
-        db.add(analyst_role)
-        db.flush()
+    signup_role = db.query(Role).filter(Role.name == settings.signup_role).one()
 
     user = User(
         email=email,
         full_name=payload.full_name.strip(),
         password_hash=hash_password(payload.password),
-        role_id=analyst_role.id,
+        role_id=signup_role.id,
         department=payload.department.strip() or "Security Operations",
         last_login_at=utcnow(),
     )
@@ -211,3 +220,38 @@ def update_me(
         db, "user.update_profile", user=current_user, resource_type="user", resource_id=current_user.id, request=request
     )
     return _user_out(current_user)
+
+
+@router.get("/users", response_model=list[UserOut])
+def list_users(_admin: User = Depends(require_roles("admin")), db: Session = Depends(get_db)):
+    return [_user_out(u) for u in db.query(User).order_by(User.created_at.desc()).limit(500)]
+
+
+@router.patch("/users/{user_id}", response_model=UserOut)
+def update_user(
+    user_id: str,
+    payload: AdminUserUpdate,
+    request: Request,
+    admin: User = Depends(require_roles("admin")),
+    db: Session = Depends(get_db),
+):
+    target = db.get(User, user_id)
+    if target is None:
+        raise HTTPException(status_code=404, detail="User not found.")
+    if target.id == admin.id:
+        raise HTTPException(status_code=400, detail="You cannot change your own role or disable yourself.")
+    if payload.role is not None:
+        target.role_id = db.query(Role).filter(Role.name == payload.role).one().id
+    if payload.is_active is not None:
+        target.is_active = payload.is_active
+        if not payload.is_active:
+            db.query(RefreshToken).filter(RefreshToken.user_id == target.id, RefreshToken.revoked_at.is_(None)).update(
+                {"revoked_at": utcnow()}
+            )
+    db.commit()
+    db.refresh(target)
+    record_audit_log(
+        db, "user.admin_update", user=admin, resource_type="user", resource_id=target.id, request=request,
+        details=payload.model_dump(exclude_none=True),
+    )
+    return _user_out(target)

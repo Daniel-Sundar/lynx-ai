@@ -105,6 +105,7 @@ export interface DashboardOverview {
     updated_at?: string | null;
   }>;
   model_health: ModelHealthResponse;
+  defense: { mode: string; active_blocks: number; waiting_for_review: number };
 }
 
 export interface IncidentNote {
@@ -248,4 +249,50 @@ export interface ReportRecord {
   summary: string;
   is_synthetic_included: boolean;
   created_at?: string | null;
+}
+
+export interface AttackStory {
+  type: string;
+  title: string;
+  mitre: string;
+  explanation: string;
+  next_step: string;
+}
+
+export interface RelatedFinding {
+  id: string;
+  analysis_type: string;
+  input_summary: string;
+  risk_score: number;
+  severity: string;
+  shared: string[];
+}
+
+export interface DefenseResult {
+  mode: string;
+  incident_id: string | null;
+  actions: Array<{ id: string; target_type: string; target_value: string; status: string }>;
+}
+
+export interface DefenseOverview {
+  policy: { mode: 'off' | 'approve' | 'auto'; block_threshold: number; incident_threshold: number };
+  counts: Record<'proposed' | 'active' | 'dismissed' | 'reverted', number>;
+  feed_enabled: boolean;
+  items: Array<{
+    id: string;
+    target_type: string;
+    target_value: string;
+    status: string;
+    reason: string;
+    risk_score: number | null;
+    incident_id: string | null;
+    decided_by: string | null;
+    updated_at: string;
+  }>;
+}
+
+export interface AuthConfig {
+  allow_registration: boolean;
+  signup_role: string;
+  demo_account: { email: string; password: string } | null;
 }

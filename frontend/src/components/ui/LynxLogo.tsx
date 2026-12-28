@@ -1,4 +1,4 @@
-import React from 'react';
+import { useId } from 'react';
 import { cn } from '@/lib/utils';
 
 interface LynxLogoProps {
@@ -8,6 +8,7 @@ interface LynxLogoProps {
 }
 
 export function LynxLogo({ size = 36, showWordmark = true, className }: LynxLogoProps) {
+  const grad = `lynx${useId().replace(/:/g, '')}`; // unique, so a second logo keeps its colours when the first is hidden
   return (
     <div className={cn('inline-flex items-center gap-2.5 select-none', className)}>
       <svg
@@ -20,7 +21,7 @@ export function LynxLogo({ size = 36, showWordmark = true, className }: LynxLogo
         className="shrink-0"
       >
         <defs>
-          <linearGradient id="lynxBrandGrad" x1="8" y1="8" x2="56" y2="56" gradientUnits="userSpaceOnUse">
+          <linearGradient id={grad} x1="8" y1="8" x2="56" y2="56" gradientUnits="userSpaceOnUse">
             <stop offset="0%" stopColor="#22D3EE" />
             <stop offset="100%" stopColor="#8B5CF6" />
           </linearGradient>
@@ -32,13 +33,13 @@ export function LynxLogo({ size = 36, showWordmark = true, className }: LynxLogo
           width="60"
           height="60"
           rx="12"
-          stroke="url(#lynxBrandGrad)"
+          stroke={`url(#${grad})`}
           strokeWidth="2"
           strokeOpacity="0.6"
         />
         <path
           d="M16 14L23.5 24.5L32 20L40.5 24.5L48 14L50.5 32.5L32 51.5L13.5 32.5L16 14Z"
-          stroke="url(#lynxBrandGrad)"
+          stroke={`url(#${grad})`}
           strokeWidth="2.8"
           strokeLinejoin="round"
           fill="#111827"
@@ -53,7 +54,7 @@ export function LynxLogo({ size = 36, showWordmark = true, className }: LynxLogo
             <span className="text-base font-extrabold tracking-wide text-slate-50">LYNX</span>
             <span className="text-base font-semibold tracking-wider text-cyan-400">AI</span>
           </div>
-          <p className="text-[10px] font-medium uppercase tracking-[0.14em] text-slate-400">
+          <p className="text-xs font-medium uppercase tracking-[0.14em] text-slate-400">
             Cyber Defense
           </p>
         </div>

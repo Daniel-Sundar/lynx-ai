@@ -1,5 +1,5 @@
 import React, { createContext, useCallback, useContext, useEffect, useState } from 'react';
-import { apiRequest, clearStoredTokens, getStoredTokens, setStoredTokens } from '@/services/api';
+import { ApiError, apiRequest, clearStoredTokens, getStoredTokens, setStoredTokens } from '@/services/api';
 import type { TokenResponse, User } from '@/types/api';
 
 interface AuthContextValue {
@@ -24,15 +24,21 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
       setLoading(false);
       return;
     }
-    try {
-      const me = await apiRequest<User>('/api/v1/auth/me');
-      setUser(me);
-    } catch {
-      clearStoredTokens();
-      setUser(null);
-    } finally {
-      setLoading(false);
+    for (let attempt = 1; ; attempt += 1) {
+      try {
+        setUser(await apiRequest<User>('/api/v1/auth/me'));
+        break;
+      } catch (e) {
+        const refused = e instanceof ApiError && (e.status === 401 || e.status === 403);
+        if (refused) clearStoredTokens();
+        if (refused || attempt === 3) {
+          setUser(null);
+          break;
+        }
+        await new Promise((r) => setTimeout(r, attempt * 1000)); // busy or offline for a moment: try again
+      }
     }
+    setLoading(false);
   }, []);
 
   useEffect(() => {

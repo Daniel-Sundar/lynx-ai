@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
-import { CheckCircle2, FlaskConical, Play } from 'lucide-react';
+import { CheckCircle2, Play } from 'lucide-react';
 import {
   Badge,
   Button,
@@ -43,15 +43,9 @@ export function SimulatorPage() {
   return (
     <div className="space-y-6">
       <SectionHeader
-        title="Cyber Defense Simulator"
-        subtitle="Safe, educational tabletop simulations using strictly fictional RFC 2606 / RFC 5737 synthetic artifacts evaluated by loaded AI models."
-        action={<SyntheticBadge />}
+        title="Practice"
+        subtitle="Try made-up attacks and learn what to do. Nothing here is real."
       />
-
-      <div className="rounded-lg border border-amber-500/25 bg-amber-500/5 px-4 py-2.5 text-xs text-amber-200">
-        <FlaskConical className="mr-1.5 inline h-3.5 w-3.5 text-amber-400" />
-        Defensive education only: zero offensive payloads, zero external scanning, zero system modifications.
-      </div>
 
       {runMut.error && <ErrorBanner message={(runMut.error as Error).message} />}
 
@@ -63,19 +57,19 @@ export function SimulatorPage() {
                 <Badge className="border-violet-500/30 bg-violet-500/10 text-violet-300">
                   {sc.category}
                 </Badge>
-                <span className="text-[11px] text-slate-400">{sc.difficulty}</span>
+                <span className="text-xs text-slate-400">{sc.difficulty}</span>
               </div>
               <h3 className="mt-2.5 text-sm font-bold text-slate-100">{sc.title}</h3>
               <p className="mt-1 text-xs leading-relaxed text-slate-400">{sc.description}</p>
             </div>
             <div className="flex items-center justify-between border-t border-slate-800 pt-3">
-              <span className="text-[11px] text-slate-500">{sc.workflow_steps} defensive steps</span>
+              <span className="text-xs text-slate-400">{sc.workflow_steps} steps</span>
               <Button
                 size="sm"
                 loading={runMut.isPending && runMut.variables === sc.key}
                 onClick={() => runMut.mutate(sc.key)}
               >
-                <Play className="h-3.5 w-3.5" /> Run Scenario
+                <Play className="h-3.5 w-3.5" /> Start
               </Button>
             </div>
           </Card>
@@ -105,7 +99,7 @@ export function SimulatorPage() {
           <div className="grid gap-4 md:grid-cols-2">
             <div>
               <h3 className="mb-2 text-xs font-semibold uppercase tracking-wider text-cyan-300">
-                Simulated Event Timeline
+                What happened
               </h3>
               <div className="space-y-2">
                 {(activeSession.events || []).map((ev) => (
@@ -127,7 +121,7 @@ export function SimulatorPage() {
 
             <div>
               <h3 className="mb-2 text-xs font-semibold uppercase tracking-wider text-violet-300">
-                Recommended Defensive Workflow
+                What to do
               </h3>
               <ul className="space-y-2">
                 {(activeSession.recommended_workflow || []).map((step, idx) => (
@@ -147,7 +141,7 @@ export function SimulatorPage() {
 
       {(sessionsQuery.data?.items || []).length > 0 && (
         <Card>
-          <h2 className="mb-3 text-sm font-semibold text-slate-100">Previous Simulation Runs</h2>
+          <h2 className="mb-3 text-sm font-semibold text-slate-100">Earlier practice</h2>
           <div className="flex flex-wrap gap-2">
             {(sessionsQuery.data?.items || []).map((s) => (
               <button
@@ -159,8 +153,8 @@ export function SimulatorPage() {
                 className="rounded-lg border border-slate-800 bg-[#080B14]/70 px-3 py-2 text-left text-xs hover:border-cyan-500/40"
               >
                 <div className="font-semibold text-slate-200">{s.scenario_title}</div>
-                <div className="text-[10px] text-slate-400">
-                  Risk Score: {s.score ?? 'N/A'} · Synthetic
+                <div className="text-xs text-slate-400">
+                  Score: {s.score ?? 'N/A'}
                 </div>
               </button>
             ))}

@@ -17,65 +17,11 @@ Tests cover:
 
 from __future__ import annotations
 
-import os
-import sys
-from pathlib import Path
-
 import pytest
 from fastapi.testclient import TestClient
 
-BACKEND_ROOT = Path(__file__).resolve().parents[1]
-if str(BACKEND_ROOT) not in sys.path:
-    sys.path.insert(0, str(BACKEND_ROOT))
-
-# Configure isolated temporary SQLite database for tests before importing app
-TEST_DB_PATH = BACKEND_ROOT / "test_lynx.db"
-os.environ["DATABASE_URL"] = f"sqlite:///{TEST_DB_PATH.as_posix()}"
-os.environ["APP_ENV"] = "development"
-os.environ["SEED_DEMO_DATA"] = "true"
-os.environ["ENABLE_EXTERNAL_INTELLIGENCE"] = "false"
-os.environ["RATE_LIMIT_PER_MINUTE"] = "2000"
-os.environ["AUTH_RATE_LIMIT_PER_MINUTE"] = "2000"
-
-from app.core.config import get_settings  # noqa: E402
-get_settings.cache_clear()
-
-from app.ai.risk_engine import compute_combined_risk  # noqa: E402
-from app.core.ssrf import normalize_url, validate_safe_external_url  # noqa: E402
-from app.database.base import Base  # noqa: E402
-from app.database.session import engine  # noqa: E402
-from app.main import app  # noqa: E402
-
-
-@pytest.fixture(scope="module")
-def client():
-    if TEST_DB_PATH.exists():
-        TEST_DB_PATH.unlink()
-    Base.metadata.create_all(bind=engine)
-    with TestClient(app) as tc:
-        yield tc
-    engine.dispose()
-    if TEST_DB_PATH.exists():
-        try:
-            TEST_DB_PATH.unlink()
-        except OSError:
-            pass
-
-
-@pytest.fixture(scope="module")
-def auth_headers(client: TestClient) -> dict[str, str]:
-    resp = client.post(
-        "/api/v1/auth/register",
-        json={
-            "email": "tester@lynxai.dev",
-            "full_name": "LYNX Test Analyst",
-            "password": "StrongTestPassword!2026",
-            "department": "QA",
-        },
-    )
-    assert resp.status_code == 201, resp.text
-    token = resp.json()["access_token"]
-    return {"Authorization": f"Bearer {token}"}
+from app.ai.risk_engine import compute_combined_risk
+from app.core.ssrf import normalize_url, validate_safe_external_url
 
 
 def test_health_endpoints(client: TestClient):
@@ -163,8 +109,9 @@ def test_risk_engine_missing_signals_not_treated_as_zero():
     assert "threat_intel" in url_only["missing_signals"]
 
     combined = compute_combined_risk(url_score=100.0, email_score=50.0)
-    # 0.35/(0.35+0.30)*100 + 0.30/(0.35+0.30)*50 = 76.92
-    assert 76.0 <= combined["risk_score"] <= 78.0
+    # The weighted average is 76.9, but a 100 must not be averaged below 85.
+    assert combined["risk_score"] == 85.0
+    assert compute_combined_risk(url_score=20.0, email_score=30.0)["risk_score"] < 30.0
     assert combined["evidence_strength"] == "moderate"
 
 
@@ -183,7 +130,8 @@ def test_dashboard_and_models_endpoints(client: TestClient, auth_headers: dict[s
 
     health = client.get("/api/v1/ai/models/health", headers=auth_headers)
     assert health.status_code == 200
-    assert "url_detector" in health.json()["models"]
+    # All must load; a missing model used to pass unnoticed.
+    assert health.json()["loaded_count"] == 4, health.json()
 
 
 def test_url_and_behavior_inference(client: TestClient, auth_headers: dict[str, str]):
@@ -196,9 +144,8 @@ def test_url_and_behavior_inference(client: TestClient, auth_headers: dict[str, 
     u_data = u_resp.json()
     assert u_data["analysis_type"] == "url"
     assert u_data["id"]
-    if u_data["model_status"] == "model_backed":
-        assert u_data["prediction"] if "prediction" in u_data else u_data["classification"] in ("phishing", "legitimate")
-        assert u_data["risk_score"] >= 0.0
+    assert u_data["model_status"] == "model_backed"
+    assert u_data["classification"] == "phishing"
 
     # Unsafe scheme rejected
     bad = client.post(
@@ -229,9 +176,9 @@ def test_url_and_behavior_inference(client: TestClient, auth_headers: dict[str, 
     assert b_resp.status_code == 200, b_resp.text
     b_data = b_resp.json()
     assert b_data["analysis_type"] == "behavior"
-    if b_data["model_status"] == "model_backed":
-        assert b_data["classification"] == "anomalous"
-        assert b_data["risk_score"] > 50.0
+    assert b_data["model_status"] == "model_backed"
+    assert b_data["classification"] == "anomalous"
+    assert b_data["risk_score"] > 50.0
 
 
 def test_email_and_missing_model_honesty(client: TestClient, auth_headers: dict[str, str]):
@@ -247,10 +194,8 @@ def test_email_and_missing_model_honesty(client: TestClient, auth_headers: dict[
     assert r.status_code == 200, r.text
     body = r.json()
     assert body["analysis_type"] == "email"
-    # Either genuine DistilBERT prediction OR honest model_unavailable status
-    assert body["model_status"] in ("model_backed", "unavailable")
-    if body["model_status"] == "unavailable":
-        assert body["classification"] == "model_unavailable"
+    assert body["model_status"] == "model_backed"
+    assert body["classification"] == "phishing"
 
 
 def test_file_upload_validation(client: TestClient, auth_headers: dict[str, str]):
@@ -354,7 +299,7 @@ def test_copilot_fallback_and_prompt_injection_guard(client: TestClient, auth_he
     assert res.status_code == 200
     data = res.json()
     assert data["provider"] == "deterministic_fallback"
-    assert "Prompt-Injection Notice" in data["message"]["content"]
+    assert "It was ignored and treated as data" in data["message"]["content"]
     assert "api key" not in data["message"]["content"].lower() or "never" not in data["message"]["content"].lower() or "notice" in data["message"]["content"].lower()
 
 
@@ -403,3 +348,17 @@ def test_settings_never_exposes_secrets(client: TestClient, auth_headers: dict[s
     assert "secret_key" not in raw
     assert "api_key\"" not in raw
     assert "password_hash" not in raw
+
+
+def test_history_can_be_searched_and_filtered(client, auth_headers):
+    for url in ("http://paypa1-history-test.top/login", "https://www.wikipedia.org/wiki/History_test"):
+        assert client.post("/api/v1/ai/analyze-url", json={"url": url}, headers=auth_headers).status_code == 200
+
+    def find(**params):
+        body = client.get("/api/v1/ai/analyses", params={"include_synthetic": False, **params}, headers=auth_headers).json()
+        return [a["target_value"] for a in body["items"]]
+
+    assert find(q="PAYPA1-history") == ["http://paypa1-history-test.top/login"]
+    assert find(q="history_test", level="clear") == ["https://www.wikipedia.org/wiki/History_test"]
+    assert find(q="history_test", level="danger") == []
+    assert find(q="%") == []  # wildcards are treated as ordinary characters

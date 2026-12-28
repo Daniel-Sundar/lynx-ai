@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
@@ -8,6 +8,8 @@ import { Lock, Mail, Shield } from 'lucide-react';
 import { LynxLogo } from '@/components/ui/LynxLogo';
 import { Button, ErrorBanner, Input } from '@/components/ui/primitives';
 import { useAuth } from '@/hooks/useAuth';
+import { apiRequest } from '@/services/api';
+import type { AuthConfig } from '@/types/api';
 
 const loginSchema = z.object({
   email: z.string().email('Enter a valid email address'),
@@ -20,6 +22,14 @@ export function LoginPage() {
   const { login } = useAuth();
   const navigate = useNavigate();
   const [error, setError] = useState<string | null>(null);
+  const [config, setConfig] = useState<AuthConfig | null>(null);
+  const demo = config?.demo_account;
+
+  useEffect(() => {
+    apiRequest<AuthConfig>('/api/v1/auth/config', { skipAuth: true })
+      .then(setConfig)
+      .catch(() => setConfig(null));
+  }, []);
 
   const {
     register,
@@ -39,8 +49,9 @@ export function LoginPage() {
   };
 
   const fillDemo = () => {
-    setValue('email', 'analyst@lynxai.dev');
-    setValue('password', 'LynxAnalyst!2026ChangeMe');
+    if (!demo) return;
+    setValue('email', demo.email);
+    setValue('password', demo.password);
   };
 
   return (
@@ -73,50 +84,54 @@ export function LoginPage() {
 
         <form onSubmit={handleSubmit(onSubmit)} className="space-y-4">
           <div>
-            <label className="mb-1.5 block text-xs font-medium text-slate-300">Email Address</label>
+            <label htmlFor="login-email" className="mb-1.5 block text-xs font-medium text-slate-300">Email</label>
             <div className="relative">
-              <Mail className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-500" />
-              <Input type="email" placeholder="analyst@lynxai.dev" className="pl-9" {...register('email')} />
+              <Mail className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400" />
+              <Input id="login-email" type="email" placeholder="you@example.org" className="pl-9" {...register('email')} />
             </div>
             {errors.email && <p className="mt-1 text-xs text-red-400">{errors.email.message}</p>}
           </div>
 
           <div>
-            <label className="mb-1.5 block text-xs font-medium text-slate-300">Password</label>
+            <label htmlFor="login-password" className="mb-1.5 block text-xs font-medium text-slate-300">Password</label>
             <div className="relative">
-              <Lock className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-500" />
-              <Input type="password" placeholder="••••••••••••" className="pl-9" {...register('password')} />
+              <Lock className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400" />
+              <Input id="login-password" type="password" placeholder="••••••••••••" className="pl-9" {...register('password')} />
             </div>
             {errors.password && <p className="mt-1 text-xs text-red-400">{errors.password.message}</p>}
           </div>
 
           <Button type="submit" className="w-full" size="lg" loading={isSubmitting}>
-            <Shield className="h-4 w-4" /> Sign In to Command Center
+            <Shield className="h-4 w-4" /> Sign in
           </Button>
         </form>
 
+        {demo && (
         <div className="mt-5 rounded-lg border border-cyan-500/20 bg-cyan-500/5 p-3 text-xs text-slate-300">
           <div className="flex items-center justify-between gap-2">
-            <span className="font-medium text-cyan-300">Demo Analyst Account</span>
+            <span className="font-medium text-cyan-300">Try the demo account</span>
             <button
               type="button"
               onClick={fillDemo}
-              className="rounded border border-cyan-500/35 px-2 py-0.5 text-[11px] font-medium text-cyan-300 hover:bg-cyan-500/15"
+              className="rounded border border-cyan-500/35 px-2 py-0.5 text-xs font-medium text-cyan-300 hover:bg-cyan-500/15"
             >
-              Auto-fill
+              Fill it in
             </button>
           </div>
-          <p className="mt-1 font-mono text-[11px] text-slate-400">
-            analyst@lynxai.dev / LynxAnalyst!2026ChangeMe
+          <p className="mt-1 font-mono text-xs text-slate-400">
+            {demo.email} / {demo.password}
           </p>
         </div>
+        )}
 
+        {config?.allow_registration !== false && (
         <p className="mt-6 text-center text-xs text-slate-400">
           New to LYNX AI?{' '}
           <Link to="/register" className="font-medium text-cyan-400 hover:underline">
-            Create an analyst account
+            Create an account
           </Link>
         </p>
+        )}
       </motion.div>
     </div>
   );

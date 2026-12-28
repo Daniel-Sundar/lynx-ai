@@ -23,12 +23,9 @@ backend/reports/generated/*
 backend/artifacts/*
 !backend/artifacts/.gitkeep
 
-# Datasets & large model weights (keep out of Git)
+# Datasets (keep out of Git). Small models are committed; the email model is stored with Git LFS.
 backend/datasets/*
 !backend/datasets/.gitkeep
-backend/app/ai/url_detector/model/*.joblib
-backend/app/ai/anomaly_detector/model/*.joblib
-backend/app/ai/email_detector/model/*.safetensors
 backend/app/ai/email_detector/model/*.bin
 backend/app/ai/email_detector/model/pytorch_model*
 

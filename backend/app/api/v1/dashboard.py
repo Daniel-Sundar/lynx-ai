@@ -11,7 +11,9 @@ from sqlalchemy.orm import Session
 from app.ai.model_manager import get_model_manager
 from app.core.deps import get_current_user
 from app.database.session import get_db
-from app.models.entities import Analysis, AnomalyResult, Incident, User
+from app.models.entities import Analysis, AnomalyResult, DefenseAction, Incident, User
+from app.services.defense import get_policy, is_staff
+from app.services.scanner import visible_analyses, visible_incidents
 
 router = APIRouter(prefix="/dashboard", tags=["Dashboard"])
 
@@ -22,9 +24,11 @@ def dashboard_overview(
     current_user: User = Depends(get_current_user),
     db: Session = Depends(get_db),
 ):
-    aq = db.query(Analysis)
-    iq = db.query(Incident)
+    aq = visible_analyses(db, current_user)
+    iq = visible_incidents(db, current_user)
     anq = db.query(AnomalyResult)
+    if not is_staff(current_user):
+        anq = anq.filter(AnomalyResult.is_synthetic.is_(True))
     if not include_synthetic:
         aq = aq.filter(Analysis.is_synthetic.is_(False))
         iq = iq.filter(Incident.is_synthetic.is_(False))
@@ -92,6 +96,11 @@ def dashboard_overview(
         "recent_events": recent_events,
         "recent_investigations": recent_investigations,
         "model_health": model_health,
+        "defense": {
+            "mode": get_policy(db)["mode"],
+            "active_blocks": db.query(DefenseAction).filter(DefenseAction.status == "active").count(),
+            "waiting_for_review": db.query(DefenseAction).filter(DefenseAction.status == "proposed").count(),
+        },
     }
 
 
@@ -104,7 +113,7 @@ def dashboard_activity(
 ):
     now = datetime.now(timezone.utc)
     cutoff = now - timedelta(days=days - 1)
-    q = db.query(Analysis).filter(Analysis.created_at >= cutoff.replace(hour=0, minute=0, second=0, microsecond=0))
+    q = visible_analyses(db, current_user).filter(Analysis.created_at >= cutoff.replace(hour=0, minute=0, second=0, microsecond=0))
     if not include_synthetic:
         q = q.filter(Analysis.is_synthetic.is_(False))
     rows = q.all()
@@ -143,7 +152,7 @@ def dashboard_distribution(
     current_user: User = Depends(get_current_user),
     db: Session = Depends(get_db),
 ):
-    q = db.query(Analysis)
+    q = visible_analyses(db, current_user)
     if not include_synthetic:
         q = q.filter(Analysis.is_synthetic.is_(False))
     rows = q.all()

@@ -13,13 +13,10 @@ from app.ai.risk_engine import compute_combined_risk
 SCENARIOS: dict[str, dict[str, Any]] = {
     "phishing_email_triage": {
         "key": "phishing_email_triage",
-        "title": "Phishing Email Investigation",
-        "category": "Email Intelligence",
+        "title": "Fake password email",
+        "category": "Messages",
         "difficulty": "Beginner",
-        "description": (
-            "A fictional employee forwards an urgent email claiming their corporate password "
-            "expires in 2 hours and linking to a lookalike portal on an RFC 2606 `.test` domain."
-        ),
+        "description": "A worker gets an urgent email saying their password expires in 2 hours. Find out why it is a trap.",
         "sample_email": {
             "subject": "URGENT: Action Required — Password Expires in 2 Hours",
             "sender": "it-helpdesk@example-notify.test",
@@ -41,13 +38,10 @@ SCENARIOS: dict[str, dict[str, Any]] = {
     },
     "suspicious_url_investigation": {
         "key": "suspicious_url_investigation",
-        "title": "Suspicious URL Investigation",
-        "category": "URL Intelligence",
+        "title": "Suspicious payroll link",
+        "category": "Links",
         "difficulty": "Beginner",
-        "description": (
-            "Evaluate a synthetic payroll update link hosted on an unencrypted RFC 5737 "
-            "documentation IP address (`203.0.113.19`)."
-        ),
+        "description": "A link to \"update your payroll\" goes to a bare number instead of a website. See what gives it away.",
         "sample_url": "http://203.0.113.19/microsoft-sso/login/payroll-verify.php?token=99812a",
         "workflow": [
             "Normalize and defang the URL before sharing it in tickets (`hxxp://`).",
@@ -59,13 +53,10 @@ SCENARIOS: dict[str, dict[str, Any]] = {
     },
     "abnormal_login_activity": {
         "key": "abnormal_login_activity",
-        "title": "Abnormal Login Activity Review",
-        "category": "Behavioral Monitoring",
+        "title": "Strange night-time sign-ins",
+        "category": "Accounts",
         "difficulty": "Intermediate",
-        "description": (
-            "A synthetic authorized log shows service account `svc-demo-04` generating "
-            "16 failed logins at 03:10 UTC at 88 requests/hour."
-        ),
+        "description": "One account has 16 failed sign-ins at 3 in the morning. Decide whether it is an attack.",
         "sample_behavior": {
             "actor_id": "svc-demo-04",
             "event_type": "failed_auth",
@@ -88,13 +79,10 @@ SCENARIOS: dict[str, dict[str, Any]] = {
     },
     "incident_prioritization": {
         "key": "incident_prioritization",
-        "title": "Multi-Alert Incident Prioritization",
-        "category": "SOC Triage",
+        "title": "Three alerts at once",
+        "category": "Priorities",
         "difficulty": "Intermediate",
-        "description": (
-            "Compare three simultaneous synthetic alerts (low-risk documentation URL, "
-            "off-hours data transfer anomaly, and active credential-harvesting email with URL)."
-        ),
+        "description": "A harmless link, a big download and a password trap arrive together. Work out which to handle first.",
         "sample_email": {
             "subject": "Final Notice: Verify Your Corporate Payroll Credentials",
             "sender": "payroll-alert@example-corp.test",
@@ -122,13 +110,10 @@ SCENARIOS: dict[str, dict[str, Any]] = {
     },
     "threat_correlation": {
         "key": "threat_correlation",
-        "title": "Cross-Signal Threat Correlation",
-        "category": "Threat Graph",
+        "title": "Follow the whole attack",
+        "category": "Connections",
         "difficulty": "Advanced",
-        "description": (
-            "Trace a fictional end-to-end phishing chain linking an email lure, a `.test` domain, "
-            "an RFC 5737 IP address, and an off-hours authentication spike."
-        ),
+        "description": "Trace one attack from the first email, to the fake website, to the sign-in that followed.",
         "sample_email": {
             "subject": "Security Alert: Unauthorized Sign-In Detected",
             "sender": "security@example-help.test",
@@ -225,7 +210,7 @@ def run_simulation(scenario_key: str) -> dict[str, Any]:
         url_score = u_res.get("risk_score")
         events.append({
             "sequence_order": seq,
-            "event_title": "Synthetic URL Analyzed (XGBoost Lexical)",
+            "event_title": "Synthetic URL Analyzed (XGBoost)",
             "event_type": "url_analysis",
             "description": (
                 f"Target: {u_res['defanged_url']} | Prediction: {u_res['prediction']} "

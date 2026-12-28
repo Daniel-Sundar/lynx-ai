@@ -5,7 +5,7 @@ services:
     environment:
       POSTGRES_DB: lynx_ai
       POSTGRES_USER: lynx
-      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-lynx_dev_change_me}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?Set POSTGRES_PASSWORD in .env}
     volumes:
       - lynx_pgdata:/var/lib/postgresql/data
     healthcheck:
@@ -24,7 +24,7 @@ services:
     environment:
       APP_ENV: ${APP_ENV:-production}
       SECRET_KEY: ${SECRET_KEY:?Set SECRET_KEY in .env before running Docker Compose}
-      DATABASE_URL: postgresql+psycopg://lynx:${POSTGRES_PASSWORD:-lynx_dev_change_me}@db:5432/lynx_ai
+      DATABASE_URL: postgresql+psycopg://lynx:${POSTGRES_PASSWORD:?Set POSTGRES_PASSWORD in .env}@db:5432/lynx_ai
       CORS_ORIGINS: ${CORS_ORIGINS:-http://localhost:8080}
       ENABLE_AI_MODELS: "true"
       ENABLE_EXTERNAL_INTELLIGENCE: ${ENABLE_EXTERNAL_INTELLIGENCE:-false}
@@ -32,15 +32,22 @@ services:
       OPENAI_API_KEY: ${OPENAI_API_KEY:-}
       VIRUSTOTAL_API_KEY: ${VIRUSTOTAL_API_KEY:-}
       PHISHTANK_API_KEY: ${PHISHTANK_API_KEY:-}
-      SEED_DEMO_DATA: ${SEED_DEMO_DATA:-true}
+      SEED_DEMO_DATA: ${SEED_DEMO_DATA:-false}
+      BOOTSTRAP_ADMIN_EMAIL: ${BOOTSTRAP_ADMIN_EMAIL:?Set BOOTSTRAP_ADMIN_EMAIL in .env (your first administrator)}
+      BOOTSTRAP_ADMIN_PASSWORD: ${BOOTSTRAP_ADMIN_PASSWORD:?Set BOOTSTRAP_ADMIN_PASSWORD in .env}
+      ALLOW_REGISTRATION: ${ALLOW_REGISTRATION:-true}
+      BLOCKLIST_FEED_TOKEN: ${BLOCKLIST_FEED_TOKEN:-}
+      TRUST_PROXY_HEADERS: "true"
     volumes:
       # Mount pre-trained model weights instead of baking huge files into the image
       - ./backend/app/ai/url_detector/model:/app/app/ai/url_detector/model:ro
       - ./backend/app/ai/email_detector/model:/app/app/ai/email_detector/model:ro
       - ./backend/app/ai/anomaly_detector/model:/app/app/ai/anomaly_detector/model:ro
+      - ./backend/app/ai/log_detector/model:/app/app/ai/log_detector/model:ro
       - ./backend/reports:/app/reports
     ports:
-      - "8000:8000"
+      # Local only: outside visitors must come through the frontend proxy.
+      - "127.0.0.1:8000:8000"
 
   frontend:
     build:

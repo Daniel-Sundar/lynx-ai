@@ -2,6 +2,7 @@
 
 Initial configurable formula:
     Risk = 0.35(URL) + 0.30(Email) + 0.20(Threat Intelligence) + 0.15(Behavior)
+    ...but never below 85% of the strongest suspicious signal (score >= 50).
 
 These weights are starting engineering defaults, NOT scientifically validated probabilities.
 Missing/unavailable signals are NEVER treated as zero risk; weights are re-normalized across
@@ -13,6 +14,10 @@ from __future__ import annotations
 from typing import Any
 
 from app.core.config import get_settings
+
+
+# Composite risk never falls below this share of the strongest suspicious signal.
+STRONGEST_SIGNAL_SHARE = 0.85
 
 
 def score_to_severity(score: float | None) -> str:
@@ -78,6 +83,12 @@ def compute_combined_risk(
 
     composite = sum(available[k] * effective_weights[k] for k in available)
     composite = round(max(0.0, min(100.0, composite)), 2)
+    # A strong warning must not be averaged away by a harmless-looking second signal.
+    strongest = max(available, key=lambda k: available[k])
+    dominance_floor = round(available[strongest] * STRONGEST_SIGNAL_SHARE, 2)
+    floored = available[strongest] >= 50.0 and dominance_floor > composite
+    if floored:
+        composite = dominance_floor
     severity = score_to_severity(composite)
 
     # Evidence strength reflects signal coverage, SEPARATE from severity/risk
@@ -105,7 +116,8 @@ def compute_combined_risk(
     explanation = (
         f"Composite risk score {composite:.1f}/100 ({severity.upper()}) computed via "
         f"re-normalized weighted signals: {'; '.join(parts)}. "
-        f"Evidence coverage is {evidence_strength} ({len(available)}/4 signals).{missing_note}"
+        + (f"Raised to {STRONGEST_SIGNAL_SHARE:.0%} of the strongest signal ({strongest}). " if floored else "")
+        + f"Evidence coverage is {evidence_strength} ({len(available)}/4 signals).{missing_note}"
     )
 
     return {

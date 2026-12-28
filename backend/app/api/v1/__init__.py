@@ -8,6 +8,7 @@ from app.api.v1 import (
     behavior,
     copilot,
     dashboard,
+    defense,
     graph,
     incidents,
     intelligence,
@@ -23,6 +24,7 @@ api_router.include_router(ai.router)
 api_router.include_router(intelligence.router)
 api_router.include_router(graph.router)
 api_router.include_router(incidents.router)
+api_router.include_router(defense.router)
 api_router.include_router(behavior.router)
 api_router.include_router(copilot.router)
 api_router.include_router(simulator.router)

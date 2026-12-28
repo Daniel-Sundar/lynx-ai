@@ -1,29 +1,31 @@
 {
   "model_name": "email_detector",
-  "model_version": "1.0.0",
+  "model_version": "3.0.0",
   "base_model": "distilbert-base-uncased",
-  "dataset": "drorrabin/phishing_emails-data",
+  "dataset": "Nazario, Nigerian Fraud, SpamAssassin, Enron, Ling, CEAS-08, Kaggle 300k collection + synthetic modern templates",
   "label_mapping": {
     "0": "legitimate",
     "1": "phishing"
   },
-  "max_length": 256,
+  "max_length": 128,
+  "decision_threshold": 0.4,
+  "input_format": "model_text_v2",
   "test_metrics": {
-    "accuracy": 0.997917,
-    "precision": 0.997227,
-    "recall": 0.99815,
-    "f1": 0.997688,
-    "roc_auc": 0.999977,
+    "accuracy": 0.964235,
+    "precision": 0.976234,
+    "recall": 0.956132,
+    "f1": 0.966079,
+    "roc_auc": 0.989304,
     "confusion_matrix": [
       [
-        1316,
-        3
+        954,
+        26
       ],
       [
-        2,
-        1079
+        49,
+        1068
       ]
     ]
   },
-  "trained_at": "2026-12-26T17:57:46.710779+00:00"
+  "trained_at": "2026-12-27T16:45:23.602378+00:00"
 }
