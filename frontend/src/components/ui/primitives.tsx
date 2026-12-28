@@ -22,10 +22,10 @@ export function SectionHeader({
   action?: React.ReactNode;
 }) {
   return (
-    <div className="mb-5 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+    <div className="mb-5 flex flex-col gap-3 rounded-xl border-b-[10px] border-gold bg-red p-5 text-white sm:flex-row sm:items-center sm:justify-between">
       <div>
-        <h1 className="text-2xl font-bold tracking-tight text-slate-50">{title}</h1>
-        {subtitle && <p className="mt-1 text-sm text-slate-400">{subtitle}</p>}
+        <h1 className="text-2xl font-bold tracking-tight">{title}</h1>
+        {subtitle && <p className="mt-1 text-sm">{subtitle}</p>}
       </div>
       {action && <div className="flex items-center gap-2">{action}</div>}
     </div>
@@ -46,12 +46,10 @@ export function Button({
   loading?: boolean;
 }) {
   const variants = {
-    primary:
-      'bg-cyan-400 text-slate-950 font-semibold hover:bg-cyan-300',
-    secondary:
-      'bg-slate-800/80 text-slate-100 border border-slate-700 hover:bg-slate-700/80 hover:border-cyan-500/40',
-    ghost: 'bg-transparent text-slate-300 hover:bg-slate-800/70 hover:text-slate-50',
-    danger: 'bg-red-500/15 text-red-400 border border-red-500/35 hover:bg-red-500/25',
+    primary: 'border border-gold bg-gold font-semibold text-ink hover:border-ink',
+    secondary: 'border border-green bg-white text-green hover:bg-green hover:text-white',
+    ghost: 'border border-transparent bg-transparent text-ink hover:border-line hover:bg-mist',
+    danger: 'border border-red bg-red text-white hover:border-ink',
   };
   const sizes = {
     sm: 'px-3 py-1.5 text-xs',
@@ -63,7 +61,7 @@ export function Button({
     <button
       disabled={disabled || loading}
       className={cn(
-        'inline-flex items-center justify-center gap-2 rounded-lg transition-all focus:outline-none focus:ring-2 focus:ring-cyan-400/60 disabled:cursor-not-allowed disabled:opacity-50',
+        'inline-flex items-center justify-center gap-2 rounded-lg transition-all focus:outline-none focus-visible:ring-2 focus-visible:ring-ink focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-50',
         variants[variant],
         sizes[size],
         className,
@@ -105,7 +103,7 @@ export function StatusBadge({ status, label }: { status: string; label?: string 
 
 export function SyntheticBadge() {
   return (
-    <Badge className="border-amber-500/30 bg-amber-500/10 text-amber-300">
+    <Badge className="border-gold bg-white text-ink">
       <FlaskConical className="h-3 w-3" /> Example
     </Badge>
   );
@@ -118,7 +116,7 @@ export const Input = React.forwardRef<
   <input
     ref={ref}
     className={cn(
-      'w-full rounded-lg border border-slate-700/80 bg-[#080B14]/80 px-3.5 py-2 text-sm text-slate-100 placeholder-slate-500 transition focus:border-cyan-400/70 focus:outline-none focus:ring-2 focus:ring-cyan-400/20',
+      'w-full rounded-lg border border-line bg-white px-3.5 py-2 text-sm text-ink placeholder-muted transition focus:border-green focus:outline-none focus:ring-2 focus:ring-green',
       className,
     )}
     {...props}
@@ -133,7 +131,7 @@ export const Textarea = React.forwardRef<
   <textarea
     ref={ref}
     className={cn(
-      'w-full rounded-lg border border-slate-700/80 bg-[#080B14]/80 px-3.5 py-2.5 text-sm text-slate-100 placeholder-slate-500 transition focus:border-cyan-400/70 focus:outline-none focus:ring-2 focus:ring-cyan-400/20',
+      'w-full rounded-lg border border-line bg-white px-3.5 py-2.5 text-sm text-ink placeholder-muted transition focus:border-green focus:outline-none focus:ring-2 focus:ring-green',
       className,
     )}
     {...props}
@@ -148,7 +146,7 @@ export const Select = React.forwardRef<
   <select
     ref={ref}
     className={cn(
-      'w-full rounded-lg border border-slate-700/80 bg-[#080B14] px-3 py-2 text-sm text-slate-100 focus:border-cyan-400/70 focus:outline-none focus:ring-2 focus:ring-cyan-400/20',
+      'w-full rounded-lg border border-line bg-white px-3 py-2 text-sm text-ink focus:border-green focus:outline-none focus:ring-2 focus:ring-green',
       className,
     )}
     {...props}
@@ -159,7 +157,7 @@ export const Select = React.forwardRef<
 Select.displayName = 'Select';
 
 export function Skeleton({ className }: { className?: string }) {
-  return <div className={cn('animate-pulse rounded-lg bg-slate-800/70', className)} />;
+  return <div className={cn('animate-pulse rounded-lg bg-mist', className)} />;
 }
 
 export function EmptyState({
@@ -174,10 +172,10 @@ export function EmptyState({
   action?: React.ReactNode;
 }) {
   return (
-    <div className="flex flex-col items-center justify-center rounded-xl border border-dashed border-slate-700/70 bg-slate-900/40 px-6 py-12 text-center">
-      <div className="mb-3 rounded-xl bg-slate-800/80 p-3 text-cyan-400">{icon}</div>
-      <h3 className="text-sm font-semibold text-slate-100">{title}</h3>
-      <p className="mt-1 max-w-md text-xs text-slate-400">{description}</p>
+    <div className="flex flex-col items-center justify-center rounded-xl border border-dashed border-line bg-white px-6 py-12 text-center">
+      <div className="mb-3 rounded-xl bg-gold p-3 text-ink">{icon}</div>
+      <h3 className="text-sm font-semibold text-ink">{title}</h3>
+      <p className="mt-1 max-w-md text-xs text-muted">{description}</p>
       {action && <div className="mt-4">{action}</div>}
     </div>
   );
@@ -185,7 +183,7 @@ export function EmptyState({
 
 export function ErrorBanner({ message }: { message: string }) {
   return (
-    <div className="flex items-start gap-2.5 rounded-lg border border-red-500/30 bg-red-500/10 px-4 py-3 text-sm text-red-300">
+    <div role="alert" className="flex items-start gap-2.5 rounded-lg bg-red px-4 py-3 text-sm font-medium text-white">
       <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0" />
       <span>{message}</span>
     </div>
@@ -196,14 +194,14 @@ export function RiskGauge({ score }: { score: number | null | undefined }) {
   const numeric = typeof score === 'number' ? Math.max(0, Math.min(100, score)) : null;
   const color =
     numeric === null
-      ? '#64748B'
+      ? '#5B625D'
       : numeric >= 75
-        ? '#EF4444'
+        ? '#B3202A'
         : numeric >= 50
-          ? '#F97316'
+          ? '#E0A92E'
           : numeric >= 25
-            ? '#F59E0B'
-            : '#22C55E';
+            ? '#E0A92E'
+            : '#0F6B3F';
   const r = 36;
   const circ = 2 * Math.PI * r;
   const offset = numeric === null ? circ : circ - (numeric / 100) * circ;
@@ -211,7 +209,7 @@ export function RiskGauge({ score }: { score: number | null | undefined }) {
   return (
     <div className="relative flex h-24 w-24 items-center justify-center">
       <svg className="-rotate-90" width="92" height="92" viewBox="0 0 92 92">
-        <circle cx="46" cy="46" r={r} stroke="#1E293B" strokeWidth="8" fill="none" />
+        <circle cx="46" cy="46" r={r} stroke="#DDDFDA" strokeWidth="8" fill="none" />
         <circle
           cx="46"
           cy="46"
@@ -226,8 +224,8 @@ export function RiskGauge({ score }: { score: number | null | undefined }) {
         />
       </svg>
       <div className="absolute text-center">
-        <div className="text-xl font-bold text-slate-50">{numeric === null ? 'N/A' : Math.round(numeric)}</div>
-        <div className="text-xs uppercase tracking-wider text-slate-400">Risk</div>
+        <div className="text-xl font-bold text-ink">{numeric === null ? 'N/A' : Math.round(numeric)}</div>
+        <div className="text-xs uppercase tracking-wider text-muted">Risk</div>
       </div>
     </div>
   );

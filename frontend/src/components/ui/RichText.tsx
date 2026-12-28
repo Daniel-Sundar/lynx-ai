@@ -2,7 +2,7 @@ import React from 'react';
 
 const inline = (text: string) =>
   text.split(/(\*\*[^*]+\*\*|`[^`]+`)/g).map((part, i) =>
-    part.startsWith('**') && part.endsWith('**') && part.length > 4 ? <strong key={i} className="font-semibold text-slate-50">{part.slice(2, -2)}</strong>
+    part.startsWith('**') && part.endsWith('**') && part.length > 4 ? <strong key={i} className="font-semibold text-ink">{part.slice(2, -2)}</strong>
       : part.startsWith('`') && part.endsWith('`') && part.length > 2 ? <span key={i} className="font-medium">{part.slice(1, -1)}</span>
         : part);
 
@@ -27,7 +27,7 @@ export function RichText({ text }: { text: string }) {
     if (!line.trim()) continue;
     flush();
     const heading = line.match(/^#{1,6}\s+(.*)$/);
-    out.push(heading ? <p key={out.length} className="pt-1 text-base font-semibold text-slate-50">{inline(heading[1])}</p> : <p key={out.length}>{inline(line)}</p>);
+    out.push(heading ? <p key={out.length} className="pt-1 text-base font-semibold text-ink">{inline(heading[1])}</p> : <p key={out.length}>{inline(line)}</p>);
   }
   flush();
   return <div className="space-y-2.5">{out}</div>;

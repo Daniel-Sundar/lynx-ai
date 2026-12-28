@@ -22,7 +22,7 @@ export function CheckResult({ result }: { result: AnalysisRecord }) {
   const qc = useQueryClient();
   const staff = user?.role !== 'viewer';
   const level = levelOf(result);
-  const { icon: Icon, text, panel } = LEVEL_STYLE[level];
+  const { icon: Icon, panel } = LEVEL_STYLE[level];
   const risky = level === 'danger' || level === 'suspicious';
   const raw = result.raw_result ?? {};
   const story = raw.attack_story as AttackStory | null | undefined;
@@ -81,12 +81,12 @@ export function CheckResult({ result }: { result: AnalysisRecord }) {
     <article className="space-y-4">
       <header className={cn('rounded-2xl border p-5 sm:p-7', panel)}>
         <div className="flex flex-col gap-4 sm:flex-row sm:items-start">
-          <Icon className={cn('h-12 w-12 shrink-0', text)} aria-hidden />
+          <Icon className={"h-12 w-12 shrink-0"} aria-hidden />
           <div className="min-w-0">
-            <h2 className="text-2xl font-bold tracking-tight text-slate-50 sm:text-3xl">{verdictOf(result).title}</h2>
-            <p className="mt-1.5 text-base text-slate-200">{verdictOf(result).advice}</p>
-            <p className="mt-3 break-words text-sm text-slate-300">
-              {KIND_LABELS[result.analysis_type] ?? 'Check'}: <span className="font-medium text-slate-100 [overflow-wrap:anywhere]">{titleOf(result)}</span>
+            <h2 className="text-2xl font-bold tracking-tight sm:text-3xl">{verdictOf(result).title}</h2>
+            <p className="mt-1.5 text-base">{verdictOf(result).advice}</p>
+            <p className="mt-3 break-words text-sm">
+              {KIND_LABELS[result.analysis_type] ?? 'Check'}: <span className="font-semibold [overflow-wrap:anywhere]">{titleOf(result)}</span>
               {result.is_synthetic && ' (example)'}
             </p>
           </div>
@@ -96,7 +96,7 @@ export function CheckResult({ result }: { result: AnalysisRecord }) {
       {error && <ErrorBanner message={error.message} />}
 
       {blocked.map((a) => (
-        <div key={a.id} className="flex flex-col gap-3 rounded-xl border border-emerald-500/40 bg-emerald-500/10 px-5 py-3 text-sm text-emerald-100 sm:flex-row sm:items-center sm:justify-between">
+        <div key={a.id} className="flex flex-col gap-3 rounded-xl border border-green bg-white px-5 py-3 text-sm text-green sm:flex-row sm:items-center sm:justify-between">
           <span className="flex items-center gap-2 [overflow-wrap:anywhere]"><Check className="h-4 w-4 shrink-0" aria-hidden /> {a.target_value} is on your blocked list.</span>
           {staff && <Button variant="secondary" disabled={busy} onClick={() => decide.mutate({ id: a.id, decision: 'revert' })}><Undo2 className="h-4 w-4" /> Undo</Button>}
         </div>
@@ -123,40 +123,40 @@ export function CheckResult({ result }: { result: AnalysisRecord }) {
       {showHelp && <ClickedHelp />}
 
       <div className="grid gap-4 md:grid-cols-2">
-        <section className="rounded-xl border border-slate-800 bg-[#0D1220]/90 p-5">
-          <h3 className="text-base font-semibold text-slate-50">What to do</h3>
+        <section className="rounded-xl border border-line bg-white p-5">
+          <h3 className="text-base font-semibold text-ink">What to do</h3>
           <ol className="mt-3 space-y-3">
             {stepsFor(result).map((s, i) => (
-              <li key={s} className="flex gap-3 text-sm leading-relaxed text-slate-200">
-                <span className="flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-cyan-500/15 text-xs font-bold text-cyan-300">{i + 1}</span> {s}
+              <li key={s} className="flex gap-3 text-sm leading-relaxed text-ink">
+                <span className="flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-gold text-xs font-bold text-ink">{i + 1}</span> {s}
               </li>
             ))}
           </ol>
         </section>
-        <section className="rounded-xl border border-slate-800 bg-[#0D1220]/90 p-5">
-          <h3 className="text-base font-semibold text-slate-50">Why we think so</h3>
-          <ul className="mt-3 list-disc space-y-3 pl-5 text-sm leading-relaxed text-slate-200 marker:text-slate-500">
+        <section className="rounded-xl border border-line bg-white p-5">
+          <h3 className="text-base font-semibold text-ink">Why we think so</h3>
+          <ul className="mt-3 list-disc space-y-3 pl-5 text-sm leading-relaxed text-ink marker:text-muted">
             {reasonsFor(result).map((r) => <li key={r} className="[overflow-wrap:anywhere]">{r}</li>)}
           </ul>
         </section>
       </div>
 
       {story && risky && (
-        <section className="rounded-xl border border-slate-800 bg-[#0D1220]/90 p-5 text-sm leading-relaxed text-slate-200">
-          <h3 className="text-base font-semibold text-slate-50">{story.title}</h3>
+        <section className="rounded-xl border border-line bg-white p-5 text-sm leading-relaxed text-ink">
+          <h3 className="text-base font-semibold text-ink">{story.title}</h3>
           <p className="mt-2">{story.explanation}</p>
-          <p className="mt-2"><strong className="text-slate-50">What usually happens next:</strong> {story.next_step}</p>
+          <p className="mt-2"><strong className="text-ink">What usually happens next:</strong> {story.next_step}</p>
         </section>
       )}
 
       {related.length > 0 && (
-        <section className="rounded-xl border border-slate-800 bg-[#0D1220]/90 p-5">
-          <h3 className="text-base font-semibold text-slate-50">Seen before</h3>
-          <p className="mt-1 text-sm text-slate-400">Earlier checks with the same website, sender or account.</p>
+        <section className="rounded-xl border border-line bg-white p-5">
+          <h3 className="text-base font-semibold text-ink">Seen before</h3>
+          <p className="mt-1 text-sm text-muted">Earlier checks with the same website, sender or account.</p>
           <ul className="mt-3 space-y-2">
             {related.slice(0, 5).map((r) => (
               <li key={r.id}>
-                <Link to={`/check/${r.id}`} className="flex items-center justify-between gap-3 rounded-lg px-2 py-2 text-sm text-slate-200 hover:bg-slate-800/60">
+                <Link to={`/check/${r.id}`} className="flex items-center justify-between gap-3 rounded-lg px-2 py-2 text-sm text-ink hover:bg-mist">
                   <span className="min-w-0 truncate">{titleOf(r)}</span><VerdictBadge level={levelOf(r)} />
                 </Link>
               </li>
@@ -165,11 +165,11 @@ export function CheckResult({ result }: { result: AnalysisRecord }) {
         </section>
       )}
 
-      <details className="group rounded-xl border border-slate-800 bg-[#0D1220]/60">
-        <summary className="flex min-h-[48px] cursor-pointer list-none items-center justify-between px-5 py-3 text-sm font-medium text-slate-300 hover:text-slate-50">
+      <details className="group rounded-xl border border-line bg-white">
+        <summary className="flex min-h-[48px] cursor-pointer list-none items-center justify-between px-5 py-3 text-sm font-medium text-muted hover:text-ink">
           Technical details <ChevronDown className="h-4 w-4 transition group-open:rotate-180" aria-hidden />
         </summary>
-        <div className="border-t border-slate-800 p-5"><TechnicalDetails result={result} /></div>
+        <div className="border-t border-line p-5"><TechnicalDetails result={result} /></div>
       </details>
     </article>
   );

@@ -3,12 +3,12 @@ import { VERDICTS, type Level } from '@/lib/plain';
 import { cn } from '@/lib/utils';
 
 // Every level has its own icon and words, so colour is never the only signal.
-export const LEVEL_STYLE: Record<Level, { icon: LucideIcon; text: string; panel: string; badge: string }> = {
-  danger: { icon: OctagonAlert, text: 'text-red-400', panel: 'border-red-500/50 bg-red-500/10', badge: 'border-red-500/40 bg-red-500/15 text-red-300' },
-  suspicious: { icon: AlertTriangle, text: 'text-orange-400', panel: 'border-orange-500/50 bg-orange-500/10', badge: 'border-orange-500/40 bg-orange-500/15 text-orange-300' },
-  careful: { icon: AlertTriangle, text: 'text-amber-300', panel: 'border-amber-500/40 bg-amber-500/10', badge: 'border-amber-500/40 bg-amber-500/15 text-amber-200' },
-  clear: { icon: ShieldCheck, text: 'text-emerald-400', panel: 'border-emerald-500/40 bg-emerald-500/10', badge: 'border-emerald-500/40 bg-emerald-500/15 text-emerald-300' },
-  unknown: { icon: CircleHelp, text: 'text-slate-300', panel: 'border-slate-600 bg-slate-800/50', badge: 'border-slate-600 bg-slate-800 text-slate-200' },
+export const LEVEL_STYLE: Record<Level, { icon: LucideIcon; panel: string; badge: string }> = {
+  danger: { icon: OctagonAlert, panel: 'border-red bg-red text-white', badge: 'border-red bg-red text-white' },
+  suspicious: { icon: AlertTriangle, panel: 'border-gold bg-gold text-ink', badge: 'border-gold bg-gold text-ink' },
+  careful: { icon: AlertTriangle, panel: 'border-gold bg-white text-ink', badge: 'border-gold bg-white text-ink' },
+  clear: { icon: ShieldCheck, panel: 'border-green bg-green text-white', badge: 'border-green bg-green text-white' },
+  unknown: { icon: CircleHelp, panel: 'border-ink bg-white text-ink', badge: 'border-ink bg-white text-ink' },
 };
 
 export function VerdictBadge({ level }: { level: Level }) {

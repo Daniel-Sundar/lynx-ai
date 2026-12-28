@@ -54,16 +54,16 @@ export function SimulatorPage() {
           <Card key={sc.key} className="lynx-card-hover flex flex-col justify-between space-y-4">
             <div>
               <div className="flex items-center justify-between gap-2">
-                <Badge className="border-violet-500/30 bg-violet-500/10 text-violet-300">
+                <Badge className="border-green bg-white text-green">
                   {sc.category}
                 </Badge>
-                <span className="text-xs text-slate-400">{sc.difficulty}</span>
+                <span className="text-xs text-muted">{sc.difficulty}</span>
               </div>
-              <h3 className="mt-2.5 text-sm font-bold text-slate-100">{sc.title}</h3>
-              <p className="mt-1 text-xs leading-relaxed text-slate-400">{sc.description}</p>
+              <h3 className="mt-2.5 text-sm font-bold text-ink">{sc.title}</h3>
+              <p className="mt-1 text-xs leading-relaxed text-muted">{sc.description}</p>
             </div>
-            <div className="flex items-center justify-between border-t border-slate-800 pt-3">
-              <span className="text-xs text-slate-400">{sc.workflow_steps} steps</span>
+            <div className="flex items-center justify-between border-t border-line pt-3">
+              <span className="text-xs text-muted">{sc.workflow_steps} steps</span>
               <Button
                 size="sm"
                 loading={runMut.isPending && runMut.variables === sc.key}
@@ -77,59 +77,59 @@ export function SimulatorPage() {
       </div>
 
       {activeSession && (
-        <Card className="space-y-5 border-cyan-500/30">
-          <div className="flex flex-col gap-4 border-b border-slate-800 pb-4 sm:flex-row sm:items-center sm:justify-between">
+        <Card className="space-y-5 border-green">
+          <div className="flex flex-col gap-4 border-b border-line pb-4 sm:flex-row sm:items-center sm:justify-between">
             <div className="flex items-center gap-4">
               <RiskGauge score={activeSession.score} />
               <div>
                 <div className="flex items-center gap-2">
                   <SyntheticBadge />
-                  <Badge className="border-emerald-500/30 bg-emerald-500/10 text-emerald-300">
+                  <Badge className="border-green bg-white text-green">
                     {activeSession.status}
                   </Badge>
                 </div>
-                <h2 className="mt-1.5 text-lg font-bold text-slate-50">
+                <h2 className="mt-1.5 text-lg font-bold text-ink">
                   {activeSession.scenario_title}
                 </h2>
-                <p className="mt-0.5 text-xs text-slate-300">{activeSession.final_assessment}</p>
+                <p className="mt-0.5 text-xs text-muted">{activeSession.final_assessment}</p>
               </div>
             </div>
           </div>
 
           <div className="grid gap-4 md:grid-cols-2">
             <div>
-              <h3 className="mb-2 text-xs font-semibold uppercase tracking-wider text-cyan-300">
+              <h3 className="mb-2 text-xs font-semibold uppercase tracking-wider text-green">
                 What happened
               </h3>
               <div className="space-y-2">
                 {(activeSession.events || []).map((ev) => (
                   <div
                     key={ev.id}
-                    className="rounded-lg border border-slate-800 bg-[#080B14]/70 p-3 text-xs"
+                    className="rounded-lg border border-line bg-white p-3 text-xs"
                   >
                     <div className="flex items-center justify-between gap-2">
-                      <span className="font-semibold text-slate-100">
+                      <span className="font-semibold text-ink">
                         {ev.sequence_order}. {ev.event_title}
                       </span>
                       <SeverityBadge severity={ev.severity} />
                     </div>
-                    <p className="mt-1 text-slate-400">{ev.description}</p>
+                    <p className="mt-1 text-muted">{ev.description}</p>
                   </div>
                 ))}
               </div>
             </div>
 
             <div>
-              <h3 className="mb-2 text-xs font-semibold uppercase tracking-wider text-violet-300">
+              <h3 className="mb-2 text-xs font-semibold uppercase tracking-wider text-green">
                 What to do
               </h3>
               <ul className="space-y-2">
                 {(activeSession.recommended_workflow || []).map((step, idx) => (
                   <li
                     key={idx}
-                    className="flex items-start gap-2 rounded-lg border border-slate-800 bg-[#080B14]/60 p-2.5 text-xs text-slate-200"
+                    className="flex items-start gap-2 rounded-lg border border-line bg-white p-2.5 text-xs text-ink"
                   >
-                    <CheckCircle2 className="mt-0.5 h-3.5 w-3.5 shrink-0 text-emerald-400" />
+                    <CheckCircle2 className="mt-0.5 h-3.5 w-3.5 shrink-0 text-green" />
                     <span>{step}</span>
                   </li>
                 ))}
@@ -141,7 +141,7 @@ export function SimulatorPage() {
 
       {(sessionsQuery.data?.items || []).length > 0 && (
         <Card>
-          <h2 className="mb-3 text-sm font-semibold text-slate-100">Earlier practice</h2>
+          <h2 className="mb-3 text-sm font-semibold text-ink">Earlier practice</h2>
           <div className="flex flex-wrap gap-2">
             {(sessionsQuery.data?.items || []).map((s) => (
               <button
@@ -150,10 +150,10 @@ export function SimulatorPage() {
                   const full = await apiRequest<SimulationSession>(`/api/v1/simulator/sessions/${s.id}`);
                   setActiveSession(full);
                 }}
-                className="rounded-lg border border-slate-800 bg-[#080B14]/70 px-3 py-2 text-left text-xs hover:border-cyan-500/40"
+                className="rounded-lg border border-line bg-white px-3 py-2 text-left text-xs hover:border-green"
               >
-                <div className="font-semibold text-slate-200">{s.scenario_title}</div>
-                <div className="text-xs text-slate-400">
+                <div className="font-semibold text-ink">{s.scenario_title}</div>
+                <div className="text-xs text-muted">
                   Score: {s.score ?? 'N/A'}
                 </div>
               </button>

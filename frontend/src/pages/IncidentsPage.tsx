@@ -141,17 +141,17 @@ export function IncidentsPage() {
       />
 
       {showCreate && (
-        <Card className="space-y-4 border-cyan-500/35">
+        <Card className="space-y-4 border-green">
           <div className="flex items-center justify-between">
-            <h2 className="text-sm font-semibold text-slate-100">New case</h2>
-            <button onClick={() => setShowCreate(false)} aria-label="Close" className="flex h-10 w-10 items-center justify-center text-slate-400 hover:text-white">
+            <h2 className="text-sm font-semibold text-ink">New case</h2>
+            <button onClick={() => setShowCreate(false)} aria-label="Close" className="flex h-10 w-10 items-center justify-center text-muted hover:text-ink">
               <X className="h-4 w-4" />
             </button>
           </div>
           {createMut.error && <ErrorBanner message={(createMut.error as Error).message} />}
           <div className="grid gap-3 md:grid-cols-3">
             <div className="md:col-span-2">
-              <label htmlFor="incidents-title" className="mb-1 block text-xs text-slate-400">Title</label>
+              <label htmlFor="incidents-title" className="mb-1 block text-xs text-muted">Title</label>
               <Input id="incidents-title"
                 value={newForm.title}
                 onChange={(e) => setNewForm({ ...newForm, title: e.target.value })}
@@ -159,7 +159,7 @@ export function IncidentsPage() {
               />
             </div>
             <div>
-              <label htmlFor="incidents-urgency" className="mb-1 block text-xs text-slate-400">Urgency</label>
+              <label htmlFor="incidents-urgency" className="mb-1 block text-xs text-muted">Urgency</label>
               <Select id="incidents-urgency"
                 value={newForm.severity}
                 onChange={(e) =>
@@ -178,14 +178,14 @@ export function IncidentsPage() {
           </div>
           <div className="grid gap-3 md:grid-cols-2">
             <div>
-              <label htmlFor="incidents-category" className="mb-1 block text-xs text-slate-400">Category</label>
+              <label htmlFor="incidents-category" className="mb-1 block text-xs text-muted">Category</label>
               <Input id="incidents-category"
                 value={newForm.category}
                 onChange={(e) => setNewForm({ ...newForm, category: e.target.value })}
               />
             </div>
             <div>
-              <label htmlFor="incidents-related-links-or-addresses-optional" className="mb-1 block text-xs text-slate-400">
+              <label htmlFor="incidents-related-links-or-addresses-optional" className="mb-1 block text-xs text-muted">
                 Related links or addresses (optional)
               </label>
               <Input id="incidents-related-links-or-addresses-optional"
@@ -196,7 +196,7 @@ export function IncidentsPage() {
             </div>
           </div>
           <div>
-            <label htmlFor="incidents-description" className="mb-1 block text-xs text-slate-400">Description</label>
+            <label htmlFor="incidents-description" className="mb-1 block text-xs text-muted">Description</label>
             <Textarea id="incidents-description"
               rows={3}
               value={newForm.description}
@@ -262,8 +262,8 @@ export function IncidentsPage() {
                 }}
                 className={`w-full rounded-xl border p-4 text-left transition ${
                   selectedId === inc.id
-                    ? 'border-cyan-400/60 bg-cyan-500/10'
-                    : 'border-slate-800 bg-[#0D1220]/90 hover:border-slate-700'
+                    ? 'border-green bg-white'
+                    : 'border-line bg-white hover:border-line'
                 }`}
               >
                 <div className="flex flex-wrap items-center justify-between gap-1.5">
@@ -273,8 +273,8 @@ export function IncidentsPage() {
                   </div>
                   {inc.is_synthetic && <SyntheticBadge />}
                 </div>
-                <div className="mt-2 text-sm font-semibold text-slate-100">{inc.title}</div>
-                <div className="mt-1 flex items-center justify-between text-xs text-slate-400">
+                <div className="mt-2 text-sm font-semibold text-ink">{inc.title}</div>
+                <div className="mt-1 flex items-center justify-between text-xs text-muted">
                   <span>{inc.category}</span>
                   <span>{formatDateTime(inc.updated_at)}</span>
                 </div>
@@ -298,8 +298,8 @@ export function IncidentsPage() {
                   <SeverityBadge severity={active.severity} />
                   {active.is_synthetic && <SyntheticBadge />}
                 </div>
-                <h2 className="mt-2 text-lg font-bold text-slate-50">{active.title}</h2>
-                <p className="mt-1 text-sm leading-relaxed text-slate-200 [overflow-wrap:anywhere]">{active.description}</p>
+                <h2 className="mt-2 text-lg font-bold text-ink">{active.title}</h2>
+                <p className="mt-1 text-sm leading-relaxed text-ink [overflow-wrap:anywhere]">{active.description}</p>
               </div>
 
               <div className="flex flex-wrap gap-2">
@@ -313,7 +313,7 @@ export function IncidentsPage() {
 
               {canEdit && <fieldset className="grid gap-3 sm:grid-cols-3">
                 <div>
-                  <label htmlFor="incidents-status" className="mb-1 block text-xs text-slate-400">Status</label>
+                  <label htmlFor="incidents-status" className="mb-1 block text-xs text-muted">Status</label>
                   <Select id="incidents-status"
                     value={active.status}
                     onChange={(e) => updateMut.mutate({ status: e.target.value })}
@@ -326,7 +326,7 @@ export function IncidentsPage() {
                   </Select>
                 </div>
                 <div>
-                  <label htmlFor="incidents-urgency" className="mb-1 block text-xs text-slate-400">Urgency</label>
+                  <label htmlFor="incidents-urgency" className="mb-1 block text-xs text-muted">Urgency</label>
                   <Select id="incidents-urgency"
                     value={active.severity}
                     onChange={(e) => updateMut.mutate({ severity: e.target.value })}
@@ -338,7 +338,7 @@ export function IncidentsPage() {
                   </Select>
                 </div>
                 <div>
-                  <label htmlFor="incidents-handled-by" className="mb-1 block text-xs text-slate-400">Handled by</label>
+                  <label htmlFor="incidents-handled-by" className="mb-1 block text-xs text-muted">Handled by</label>
                   <Select id="incidents-handled-by"
                     value={active.assigned_user_id || ''}
                     onChange={(e) => updateMut.mutate({ assigned_user_id: e.target.value })}
@@ -355,14 +355,14 @@ export function IncidentsPage() {
 
               {active.related_indicators?.length > 0 && (
                 <div>
-                  <div className="mb-1.5 text-xs font-semibold uppercase tracking-wider text-slate-400">
+                  <div className="mb-1.5 text-xs font-semibold uppercase tracking-wider text-muted">
                     Related addresses
                   </div>
                   <div className="flex flex-wrap gap-1.5">
                     {active.related_indicators.map((ind) => (
                       <Badge
                         key={ind}
-                        className="border-slate-700 bg-slate-800/80 font-mono text-xs normal-case text-slate-200"
+                        className="border-line bg-mist font-mono text-xs normal-case text-ink"
                       >
                         {ind}
                       </Badge>
@@ -372,21 +372,21 @@ export function IncidentsPage() {
               )}
 
               {/* Notes / Audit Trail */}
-              <div className="border-t border-slate-800 pt-4">
-                <h3 className="mb-3 text-xs font-semibold uppercase tracking-wider text-slate-300">
+              <div className="border-t border-line pt-4">
+                <h3 className="mb-3 text-xs font-semibold uppercase tracking-wider text-muted">
                   Notes and changes
                 </h3>
                 <div className="mb-3 max-h-60 space-y-2 overflow-y-auto pr-1">
                   {(active.notes || []).map((n) => (
                     <div
                       key={n.id}
-                      className="rounded-lg border border-slate-800 bg-[#080B14]/70 p-2.5 text-xs"
+                      className="rounded-lg border border-line bg-white p-2.5 text-xs"
                     >
-                      <div className="flex items-center justify-between text-xs text-slate-400">
-                        <span className="font-medium text-cyan-300">{n.author_name}</span>
+                      <div className="flex items-center justify-between text-xs text-muted">
+                        <span className="font-medium text-green">{n.author_name}</span>
                         <span>{formatDateTime(n.created_at)}</span>
                       </div>
-                      <p className="mt-1 text-slate-200">{n.content}</p>
+                      <p className="mt-1 text-ink">{n.content}</p>
                     </div>
                   ))}
                 </div>

@@ -124,7 +124,7 @@ export function CopilotPage() {
         {/* Sidebar: History & Context Binding */}
         <Card className="order-2 space-y-4 lg:order-1">
           <div className="space-y-2">
-            <div className="text-sm font-medium text-slate-200">
+            <div className="text-sm font-medium text-ink">
               Talk about a check
             </div>
             <Select value={analysisCtx} onChange={(e) => setAnalysisCtx(e.target.value)}>
@@ -137,7 +137,7 @@ export function CopilotPage() {
             </Select>
           </div>
           <div className="space-y-2">
-            <div className="text-sm font-medium text-slate-200">
+            <div className="text-sm font-medium text-ink">
               Talk about a case
             </div>
             <Select value={incidentCtx} onChange={(e) => setIncidentCtx(e.target.value)}>
@@ -149,13 +149,13 @@ export function CopilotPage() {
               ))}
             </Select>
           </div>
-          <div className="border-t border-slate-800 pt-3">
-            <div className="mb-2 text-sm font-medium text-slate-200">
+          <div className="border-t border-line pt-3">
+            <div className="mb-2 text-sm font-medium text-ink">
               Earlier questions
             </div>
             <div className="max-h-64 space-y-1.5 overflow-y-auto">
               {(convosQuery.data?.items || []).length === 0 ? (
-                <p className="text-xs text-slate-400">None yet.</p>
+                <p className="text-xs text-muted">None yet.</p>
               ) : (
                 (convosQuery.data?.items || []).map((c) => (
                   <button
@@ -163,12 +163,12 @@ export function CopilotPage() {
                     onClick={() => void loadConversation(c.id)}
                     className={`w-full rounded-lg border px-2.5 py-2 text-left text-xs transition ${
                       conversationId === c.id
-                        ? 'border-cyan-500/40 bg-cyan-500/10 text-cyan-200'
-                        : 'border-slate-800 bg-[#080B14]/60 text-slate-300 hover:border-slate-700'
+                        ? 'border-green bg-white text-green'
+                        : 'border-line bg-white text-muted hover:border-line'
                     }`}
                   >
                     <div className="truncate font-medium">{c.title}</div>
-                    <div className="mt-0.5 text-xs text-slate-400">
+                    <div className="mt-0.5 text-xs text-muted">
                       {c.messages_count} messages
                     </div>
                   </button>
@@ -179,7 +179,7 @@ export function CopilotPage() {
         </Card>
 
         {/* Chat Area */}
-        <Card className="order-1 flex h-[70vh] min-h-[420px] flex-col lg:order-2 lg:col-span-3">
+        <Card className="order-1 flex h-[calc(100vh-19rem)] min-h-[420px] flex-col lg:order-2 lg:col-span-3">
           {chatMut.error && (
             <div className="mb-2">
               <ErrorBanner message={(chatMut.error as Error).message} />
@@ -189,9 +189,9 @@ export function CopilotPage() {
           <div className="flex-1 space-y-3 overflow-y-auto pr-1">
             {messages.length === 0 ? (
               <div className="flex h-full flex-col items-center justify-center text-center">
-                <Bot className="mb-3 h-10 w-10 text-cyan-400/80" />
-                <h3 className="text-lg font-semibold text-slate-100">How can I help?</h3>
-                <p className="mt-1 max-w-md text-sm text-slate-300">
+                <Bot className="mb-3 h-10 w-10 text-green" />
+                <h3 className="text-lg font-semibold text-ink">How can I help?</h3>
+                <p className="mt-1 max-w-md text-sm text-muted">
                   Type a question below, or pick one of these.
                 </p>
                 <div className="mt-4 flex flex-wrap justify-center gap-2">
@@ -199,7 +199,7 @@ export function CopilotPage() {
                     <button
                       key={q}
                       onClick={() => chatMut.mutate(q)}
-                      className="rounded-lg border border-slate-700 bg-slate-900/70 min-h-[44px] px-4 text-sm text-slate-200 transition hover:border-cyan-500/40 hover:text-cyan-200"
+                      className="rounded-lg border border-line bg-white min-h-[44px] px-4 text-sm text-ink transition hover:border-green hover:text-green"
                     >
                       {q}
                     </button>
@@ -213,21 +213,21 @@ export function CopilotPage() {
                   className={`flex gap-3 ${m.role === 'user' ? 'justify-end' : 'justify-start'}`}
                 >
                   {m.role !== 'user' && (
-                    <div className="mt-1 flex h-7 w-7 shrink-0 items-center justify-center rounded-lg bg-cyan-500/15 text-cyan-400">
+                    <div className="mt-1 flex h-7 w-7 shrink-0 items-center justify-center rounded-lg bg-white text-green">
                       <Bot className="h-4 w-4" />
                     </div>
                   )}
                   <div
                     className={`max-w-[82%] rounded-xl border px-4 py-3 text-sm leading-relaxed [overflow-wrap:anywhere] ${
                       m.role === 'user'
-                        ? 'border-violet-500/35 bg-violet-500/15 text-slate-100'
-                        : 'border-slate-800 bg-[#080B14]/85 text-slate-200'
+                        ? 'border-green bg-white text-ink'
+                        : 'border-line bg-white text-ink'
                     }`}
                   >
                     {m.role === 'user' ? <span className="whitespace-pre-wrap">{m.content}</span> : <RichText text={m.content} />}
                   </div>
                   {m.role === 'user' && (
-                    <div className="mt-1 flex h-7 w-7 shrink-0 items-center justify-center rounded-lg bg-violet-500/20 text-violet-300">
+                    <div className="mt-1 flex h-7 w-7 shrink-0 items-center justify-center rounded-lg bg-white text-green">
                       <UserIcon className="h-4 w-4" />
                     </div>
                   )}
@@ -236,13 +236,13 @@ export function CopilotPage() {
             )}
           </div>
 
-          {chatMut.isPending && <p className="pt-2 text-sm text-slate-400" role="status">Writing an answer…</p>}
+          {chatMut.isPending && <p className="pt-2 text-sm text-muted" role="status">Writing an answer…</p>}
           <form
             onSubmit={(e) => {
               e.preventDefault();
               if (input.trim() && !chatMut.isPending) chatMut.mutate(input.trim());
             }}
-            className="mt-3 flex gap-2 border-t border-slate-800 pt-3"
+            className="mt-3 flex gap-2 border-t border-line pt-3"
           >
             <Input
               aria-label="Your question"

@@ -84,7 +84,7 @@ export function DefensePage() {
               onClick={() => setFilter(f.key)}
               className={cn(
                 'min-h-[40px] rounded-full border px-4 text-sm font-medium',
-                filter === f.key ? 'border-cyan-500/50 bg-cyan-500/10 text-cyan-300' : 'border-slate-800 text-slate-400 hover:text-slate-100',
+                filter === f.key ? 'border-green bg-green text-white' : 'border-line text-muted hover:text-ink',
               )}
             >
               {f.label} ({data?.counts[f.key] ?? 0})
@@ -95,20 +95,20 @@ export function DefensePage() {
         {data && data.items.length === 0 && (
           <EmptyState icon={<ShieldCheck className="h-5 w-5" />} title="Nothing here" description="Sites appear here when a check finds something dangerous." />
         )}
-        <ul className="divide-y divide-slate-800/70">
+        <ul className="divide-y divide-line">
           {data?.items.map((a) => (
             <li key={a.id} className="flex flex-col gap-3 py-3 sm:flex-row sm:items-center sm:justify-between">
               <div className="min-w-0">
                 <div className="flex flex-wrap items-center gap-2">
-                  <span className="text-xs text-slate-400">{TARGET_LABELS[a.target_type] ?? a.target_type}</span>
-                  <span className="break-all font-mono text-sm text-slate-100">{a.target_value}</span>
+                  <span className="text-xs text-muted">{TARGET_LABELS[a.target_type] ?? a.target_type}</span>
+                  <span className="break-all font-mono text-sm text-ink">{a.target_value}</span>
                   <StatusBadge status={a.status} label={STATUS_LABELS[a.status]} />
                 </div>
-                <p className="mt-1 text-xs text-slate-400">
+                <p className="mt-1 text-xs text-muted">
                   {a.reason}
                                     {a.decided_by && ` · by ${a.decided_by}`} · {formatDateTime(a.updated_at)}
                   {a.incident_id && (
-                    <> · <Link className="text-cyan-400 hover:underline" to={`/incidents?id=${a.incident_id}`}>Open the case</Link></>
+                    <> · <Link className="text-green hover:underline" to={`/incidents?id=${a.incident_id}`}>Open the case</Link></>
                   )}
                 </p>
               </div>
@@ -135,7 +135,7 @@ export function DefensePage() {
       </Card>
 
       <Card>
-        <h2 className="mb-3 text-sm font-semibold text-slate-100">Block something yourself</h2>
+        <h2 className="mb-3 text-sm font-semibold text-ink">Block something yourself</h2>
         <form
           className="flex flex-col gap-3 sm:flex-row"
           onSubmit={(e) => {
@@ -154,7 +154,7 @@ export function DefensePage() {
       </Card>
 
       <Card>
-        <h2 className="mb-3 text-sm font-semibold text-slate-100">When LYNX AI finds something dangerous</h2>
+        <h2 className="mb-3 text-sm font-semibold text-ink">When LYNX AI finds something dangerous</h2>
         <div className="grid gap-3 md:grid-cols-3" role="radiogroup" aria-label="Response mode">
           {MODES.map((m) => {
             const active = data?.policy.mode === m.key;
@@ -168,22 +168,22 @@ export function DefensePage() {
                 onClick={() => policyMut.mutate(m.key)}
                 className={cn(
                   'rounded-lg border p-3 text-left transition disabled:cursor-not-allowed',
-                  active ? 'border-cyan-500/60 bg-cyan-500/10' : 'border-slate-800 bg-[#080B14]/70 enabled:hover:border-slate-600',
+                  active ? 'border-green bg-white' : 'border-line bg-white enabled:hover:border-line',
                 )}
               >
-                <span className={cn('text-sm font-semibold', active ? 'text-cyan-300' : 'text-slate-200')}>{m.title}</span>
-                <span className="mt-1 block text-xs text-slate-400">{m.text}</span>
+                <span className={cn('text-sm font-semibold', active ? 'text-green' : 'text-ink')}>{m.title}</span>
+                <span className="mt-1 block text-xs text-muted">{m.text}</span>
               </button>
             );
           })}
         </div>
-        <p className="mt-3 text-xs text-slate-400">
+        <p className="mt-3 text-xs text-muted">
           {!isAdmin && 'Only an administrator can change this. '}
           Well-known websites are never blocked. People and accounts are only blocked when someone approves it.
         </p>
       </Card>
 
-      <div className="rounded-lg border border-amber-500/30 bg-amber-500/5 px-4 py-2.5 text-xs text-amber-200">
+      <div className="rounded-lg border border-gold bg-white px-4 py-2.5 text-xs text-ink">
         This list works inside LYNX AI. To stop people opening these sites on your network, your administrator needs to
         connect it to your DNS filter or firewall.{' '}
         {data?.feed_enabled

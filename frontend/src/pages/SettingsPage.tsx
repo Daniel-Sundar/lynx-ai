@@ -95,27 +95,27 @@ export function SettingsPage() {
       <div className="grid gap-4 lg:grid-cols-2">
         {/* Profile */}
         <Card className="space-y-4">
-          <h2 className="text-sm font-semibold text-slate-100">Your details</h2>
+          <h2 className="text-sm font-semibold text-ink">Your details</h2>
           <div className="grid gap-3 sm:grid-cols-2">
             <div>
-              <label htmlFor="settings-name" className="mb-1 block text-xs text-slate-400">Name</label>
+              <label htmlFor="settings-name" className="mb-1 block text-xs text-muted">Name</label>
               <Input id="settings-name" value={fullName} onChange={(e) => setFullName(e.target.value)} />
             </div>
             <div>
-              <label htmlFor="settings-department" className="mb-1 block text-xs text-slate-400">Department</label>
+              <label htmlFor="settings-department" className="mb-1 block text-xs text-muted">Department</label>
               <Input id="settings-department" value={department} onChange={(e) => setDepartment(e.target.value)} />
             </div>
           </div>
-          <div className="text-xs text-slate-400">
-            Email: <span className="font-mono text-slate-200">{user?.email}</span> · Role:{' '}
-            <span className="font-semibold uppercase text-cyan-400">{user?.role}</span>
+          <div className="text-xs text-muted">
+            Email: <span className="font-mono text-ink">{user?.email}</span> · Role:{' '}
+            <span className="font-semibold uppercase text-green">{user?.role}</span>
           </div>
-          <label className="flex items-center gap-2 text-xs text-slate-300">
+          <label className="flex items-center gap-2 text-xs text-muted">
             <input
               type="checkbox"
               checked={notifications}
               onChange={(e) => setNotifications(e.target.checked)}
-              className="accent-cyan-400"
+              className="accent-green"
             />
             Tell me about serious warnings
           </label>
@@ -123,51 +123,51 @@ export function SettingsPage() {
             <Button size="sm" loading={saveMut.isPending} onClick={() => saveMut.mutate()}>
               Save
             </Button>
-            {savedMsg && <span className="text-xs text-emerald-400">{savedMsg}</span>}
+            {savedMsg && <span className="text-xs text-green">{savedMsg}</span>}
           </div>
         </Card>
 
         <Card className="space-y-4">
-          <h2 className="text-sm font-semibold text-slate-100">Text size</h2>
+          <h2 className="text-sm font-semibold text-ink">Text size</h2>
           <div className="flex flex-wrap gap-2" role="group" aria-label="Text size">
             {TEXT_SIZES.map((t) => (
               <Button key={t.key} size="lg" variant={size === t.key ? 'primary' : 'secondary'} aria-pressed={size === t.key} onClick={() => setSize(t.key)}>{t.label}</Button>
             ))}
           </div>
-          <p className="text-sm text-slate-400">Saved on this device.</p>
+          <p className="text-sm text-muted">Saved on this device.</p>
         </Card>
       </div>
 
       {user?.role === 'admin' && <UsersCard />}
 
-      <details className="group rounded-xl border border-slate-800 bg-[#0D1220]/60">
-        <summary className="flex min-h-[48px] cursor-pointer list-none items-center justify-between px-5 py-3 text-sm font-medium text-slate-300 hover:text-slate-50">
+      <details className="group rounded-xl border border-line bg-white">
+        <summary className="flex min-h-[48px] cursor-pointer list-none items-center justify-between px-5 py-3 text-sm font-medium text-muted hover:text-ink">
           Technical information <ChevronDown className="h-4 w-4 transition group-open:rotate-180" aria-hidden />
         </summary>
-        <div className="space-y-6 border-t border-slate-800 p-5">
+        <div className="space-y-6 border-t border-line p-5">
         {/* Security controls */}
         <Card className="space-y-3">
           <div className="flex items-center gap-2">
-            <ShieldCheck className="h-4 w-4 text-emerald-400" />
-            <h2 className="text-sm font-semibold text-slate-100">Security Controls & Risk Weights</h2>
+            <ShieldCheck className="h-4 w-4 text-green" />
+            <h2 className="text-sm font-semibold text-ink">Security Controls & Risk Weights</h2>
           </div>
           <div className="space-y-1.5 text-xs">
             {Object.entries(providersQuery.data?.security || {}).map(([k, v]) => (
-              <div key={k} className="flex items-center justify-between border-b border-slate-800/60 py-1.5">
-                <span className="capitalize text-slate-400">{k.replace(/_/g, ' ')}</span>
-                <span className="font-mono text-slate-200">{String(v)}</span>
+              <div key={k} className="flex items-center justify-between border-b border-line py-1.5">
+                <span className="capitalize text-muted">{k.replace(/_/g, ' ')}</span>
+                <span className="font-mono text-ink">{String(v)}</span>
               </div>
             ))}
           </div>
           <div className="pt-2">
-            <div className="mb-1.5 text-xs font-semibold uppercase tracking-wider text-slate-400">
+            <div className="mb-1.5 text-xs font-semibold uppercase tracking-wider text-muted">
               Risk Engine Weights (re-normalized for available signals)
             </div>
             <div className="grid grid-cols-4 gap-2 text-center text-xs">
               {Object.entries(providersQuery.data?.risk_weights || {}).map(([k, v]) => (
-                <div key={k} className="rounded-lg border border-slate-800 bg-[#080B14]/70 py-2">
-                  <div className="font-mono text-xs uppercase text-slate-400">{k}</div>
-                  <div className="font-bold text-cyan-300">{Math.round(v * 100)}%</div>
+                <div key={k} className="rounded-lg border border-line bg-white py-2">
+                  <div className="font-mono text-xs uppercase text-muted">{k}</div>
+                  <div className="font-bold text-green">{Math.round(v * 100)}%</div>
                 </div>
               ))}
             </div>
@@ -176,23 +176,23 @@ export function SettingsPage() {
       {/* Providers (No secrets exposed) */}
       <Card className="space-y-4">
         <div className="flex items-center gap-2">
-          <KeyRound className="h-4 w-4 text-cyan-400" />
-          <h2 className="text-sm font-semibold text-slate-100">
+          <KeyRound className="h-4 w-4 text-green" />
+          <h2 className="text-sm font-semibold text-ink">
             External AI & Threat-Intel Provider Status
           </h2>
         </div>
-        <p className="text-xs text-slate-400">
+        <p className="text-xs text-muted">
           API keys stay strictly in backend environment variables (`backend/.env`) and are never exposed to the browser. Active Copilot mode:{' '}
-          <span className="font-mono text-cyan-300">{providersQuery.data?.copilot_mode}</span>
+          <span className="font-mono text-green">{providersQuery.data?.copilot_mode}</span>
         </p>
         <div className="grid gap-3 md:grid-cols-3">
           {(providersQuery.data?.llm_providers || []).map((p) => (
-            <div key={p.name} className="rounded-lg border border-slate-800 bg-[#080B14]/70 p-3 text-xs">
+            <div key={p.name} className="rounded-lg border border-line bg-white p-3 text-xs">
               <div className="flex items-center justify-between">
-                <span className="font-semibold text-slate-100">{p.display_name}</span>
+                <span className="font-semibold text-ink">{p.display_name}</span>
                 <StatusBadge status={p.status} />
               </div>
-              <div className="mt-1 font-mono text-xs text-slate-400">{p.model || '—'}</div>
+              <div className="mt-1 font-mono text-xs text-muted">{p.model || '—'}</div>
             </div>
           ))}
         </div>
@@ -201,37 +201,37 @@ export function SettingsPage() {
       {/* AI Model Training & Evaluation Metrics */}
       <Card className="space-y-4">
         <div className="flex items-center gap-2">
-          <Cpu className="h-4 w-4 text-violet-400" />
-          <h2 className="text-sm font-semibold text-slate-100">
+          <Cpu className="h-4 w-4 text-green" />
+          <h2 className="text-sm font-semibold text-ink">
             Trained AI Model Evaluation Metrics
           </h2>
         </div>
         <div className="grid gap-3 md:grid-cols-3">
           {Object.entries(metricsQuery.data?.models || {}).map(([name, m]) => (
-            <div key={name} className="rounded-xl border border-slate-800 bg-[#080B14]/70 p-4 text-xs">
+            <div key={name} className="rounded-xl border border-line bg-white p-4 text-xs">
               <div className="flex items-center justify-between">
-                <span className="font-mono font-semibold text-cyan-300">{name}</span>
+                <span className="font-mono font-semibold text-green">{name}</span>
                 <StatusBadge status={m.status} />
               </div>
-              <p className="mt-1 text-xs text-slate-400">
+              <p className="mt-1 text-xs text-muted">
                 {m.dataset_name} {m.is_synthetic_benchmark ? '(Synthetic Benchmark)' : ''}
               </p>
               {m.test_metrics ? (
                 <div className="mt-3 grid grid-cols-2 gap-2 font-mono text-xs">
-                  <div>Acc: <strong className="text-slate-100">{(m.test_metrics.accuracy * 100).toFixed(2)}%</strong></div>
-                  <div>F1: <strong className="text-emerald-300">{m.test_metrics.f1.toFixed(4)}</strong></div>
-                  <div>Prec: <strong className="text-slate-100">{m.test_metrics.precision.toFixed(4)}</strong></div>
-                  <div>Rec: <strong className="text-slate-100">{m.test_metrics.recall.toFixed(4)}</strong></div>
+                  <div>Acc: <strong className="text-ink">{(m.test_metrics.accuracy * 100).toFixed(2)}%</strong></div>
+                  <div>F1: <strong className="text-green">{m.test_metrics.f1.toFixed(4)}</strong></div>
+                  <div>Prec: <strong className="text-ink">{m.test_metrics.precision.toFixed(4)}</strong></div>
+                  <div>Rec: <strong className="text-ink">{m.test_metrics.recall.toFixed(4)}</strong></div>
                   <div className="col-span-2">
-                    ROC-AUC: <strong className="text-cyan-300">{m.test_metrics.roc_auc.toFixed(4)}</strong>
+                    ROC-AUC: <strong className="text-green">{m.test_metrics.roc_auc.toFixed(4)}</strong>
                   </div>
                 </div>
               ) : (
-                <p className="mt-3 text-xs text-slate-400">Not trained yet or report unavailable.</p>
+                <p className="mt-3 text-xs text-muted">Not trained yet or report unavailable.</p>
               )}
-              {m.known_limitations?.[0] && <p className="mt-2 text-xs text-slate-400">{m.known_limitations[0]}</p>}
+              {m.known_limitations?.[0] && <p className="mt-2 text-xs text-muted">{m.known_limitations[0]}</p>}
               {m.ablation_without_is_https && typeof m.ablation_without_is_https.f1 === 'number' && (
-                <p className="mt-2 border-t border-slate-800 pt-2 text-xs text-amber-300">
+                <p className="mt-2 border-t border-line pt-2 text-xs text-ink">
                   No-HTTPS ablation F1: {m.ablation_without_is_https.f1.toFixed(4)}
                 </p>
               )}
@@ -243,10 +243,10 @@ export function SettingsPage() {
       {/* Audit Log */}
       {auditQuery.data && (
         <Card>
-          <h2 className="mb-3 text-sm font-semibold text-slate-100">Recent Audit Log</h2>
+          <h2 className="mb-3 text-sm font-semibold text-ink">Recent Audit Log</h2>
           <div className="overflow-x-auto">
             <table className="w-full text-left text-xs">
-              <thead className="border-b border-slate-800 text-xs uppercase tracking-wider text-slate-400">
+              <thead className="border-b border-line text-xs uppercase tracking-wider text-muted">
                 <tr>
                   <th className="py-2 pr-3">Action</th>
                   <th className="py-2 pr-3">User</th>
@@ -254,13 +254,13 @@ export function SettingsPage() {
                   <th className="py-2">Timestamp</th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-slate-800/60">
+              <tbody className="divide-y divide-line">
                 {auditQuery.data.items.map((log) => (
                   <tr key={log.id}>
-                    <td className="py-2 pr-3 font-mono text-cyan-300">{log.action}</td>
-                    <td className="py-2 pr-3 text-slate-300">{log.user_email || 'anonymous'}</td>
+                    <td className="py-2 pr-3 font-mono text-green">{log.action}</td>
+                    <td className="py-2 pr-3 text-muted">{log.user_email || 'anonymous'}</td>
                     <td className="py-2 pr-3"><StatusBadge status={log.status} /></td>
-                    <td className="py-2 text-slate-400">{formatDateTime(log.created_at)}</td>
+                    <td className="py-2 text-muted">{formatDateTime(log.created_at)}</td>
                   </tr>
                 ))}
               </tbody>

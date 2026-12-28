@@ -130,13 +130,13 @@ export function BehaviorMonitorPage() {
         }
       />
 
-      <div className="rounded-lg border border-amber-500/25 bg-amber-500/5 px-4 py-2.5 text-xs text-amber-200">
-        <Info className="mr-1.5 inline h-3.5 w-3.5 text-amber-400" />
+      <div className="rounded-lg border border-gold bg-white px-4 py-2.5 text-xs text-ink">
+        <Info className="mr-1.5 inline h-3.5 w-3.5 text-ink" />
         <strong>Unusual does not always mean an attack.</strong> Only authorized logs should be submitted.
       </div>
 
       {(ingestMut.data?.defense.actions.length ?? 0) > 0 && (
-        <Link to="/defense" className="block rounded-lg border border-red-500/40 bg-red-500/10 px-4 py-2.5 text-xs text-red-200 hover:bg-red-500/15">
+        <Link to="/defense" className="block rounded-lg border border-red bg-white px-4 py-2.5 text-xs text-red hover:bg-mist">
           {ingestMut.data?.attack_story?.title}: LYNX AI suggests a block. Review it in Autonomous Defense
         </Link>
       )}
@@ -145,17 +145,17 @@ export function BehaviorMonitorPage() {
 
       <div className="grid gap-4 lg:grid-cols-3">
         <Card className="space-y-3 lg:col-span-2">
-          <h2 className="text-sm font-semibold text-slate-100">Check some activity</h2>
+          <h2 className="text-sm font-semibold text-ink">Check some activity</h2>
           <div className="grid gap-3 sm:grid-cols-3">
             <div>
-              <label htmlFor="behaviormonitor-account-name" className="mb-1 block text-xs text-slate-400">Account name</label>
+              <label htmlFor="behaviormonitor-account-name" className="mb-1 block text-xs text-muted">Account name</label>
               <Input id="behaviormonitor-account-name"
                 value={form.actor_id}
                 onChange={(e) => setForm({ ...form, actor_id: e.target.value })}
               />
             </div>
             <div>
-              <label htmlFor="behaviormonitor-what-happened" className="mb-1 block text-xs text-slate-400">What happened</label>
+              <label htmlFor="behaviormonitor-what-happened" className="mb-1 block text-xs text-muted">What happened</label>
               <Select id="behaviormonitor-what-happened"
                 value={form.event_type}
                 onChange={(e) => setForm({ ...form, event_type: e.target.value })}
@@ -168,14 +168,14 @@ export function BehaviorMonitorPage() {
               </Select>
             </div>
             <div>
-              <label htmlFor="behaviormonitor-where" className="mb-1 block text-xs text-slate-400">Where</label>
+              <label htmlFor="behaviormonitor-where" className="mb-1 block text-xs text-muted">Where</label>
               <Input id="behaviormonitor-where"
                 value={form.resource}
                 onChange={(e) => setForm({ ...form, resource: e.target.value })}
               />
             </div>
             <div>
-              <label htmlFor="behaviormonitor-failed-sign-ins" className="mb-1 block text-xs text-slate-400">Failed sign-ins</label>
+              <label htmlFor="behaviormonitor-failed-sign-ins" className="mb-1 block text-xs text-muted">Failed sign-ins</label>
               <Input id="behaviormonitor-failed-sign-ins"
                 type="number"
                 value={form.failed_login_count}
@@ -183,7 +183,7 @@ export function BehaviorMonitorPage() {
               />
             </div>
             <div>
-              <label htmlFor="behaviormonitor-hour-of-the-day-to" className="mb-1 block text-xs text-slate-400">Hour of the day (0 to 23.9)</label>
+              <label htmlFor="behaviormonitor-hour-of-the-day-to" className="mb-1 block text-xs text-muted">Hour of the day (0 to 23.9)</label>
               <Input id="behaviormonitor-hour-of-the-day-to"
                 type="number"
                 step="0.1"
@@ -192,7 +192,7 @@ export function BehaviorMonitorPage() {
               />
             </div>
             <div>
-              <label htmlFor="behaviormonitor-actions-per-hour" className="mb-1 block text-xs text-slate-400">Actions per hour</label>
+              <label htmlFor="behaviormonitor-actions-per-hour" className="mb-1 block text-xs text-muted">Actions per hour</label>
               <Input id="behaviormonitor-actions-per-hour"
                 type="number"
                 value={form.access_frequency_per_hour}
@@ -202,7 +202,7 @@ export function BehaviorMonitorPage() {
               />
             </div>
             <div>
-              <label htmlFor="behaviormonitor-length-in-minutes" className="mb-1 block text-xs text-slate-400">Length in minutes</label>
+              <label htmlFor="behaviormonitor-length-in-minutes" className="mb-1 block text-xs text-muted">Length in minutes</label>
               <Input id="behaviormonitor-length-in-minutes"
                 type="number"
                 value={form.session_duration_minutes}
@@ -212,7 +212,7 @@ export function BehaviorMonitorPage() {
               />
             </div>
             <div>
-              <label htmlFor="behaviormonitor-files-or-systems-opened" className="mb-1 block text-xs text-slate-400">Files or systems opened</label>
+              <label htmlFor="behaviormonitor-files-or-systems-opened" className="mb-1 block text-xs text-muted">Files or systems opened</label>
               <Input id="behaviormonitor-files-or-systems-opened"
                 type="number"
                 value={form.unique_resources_accessed}
@@ -222,7 +222,7 @@ export function BehaviorMonitorPage() {
               />
             </div>
             <div>
-              <label htmlFor="behaviormonitor-data-moved-mb" className="mb-1 block text-xs text-slate-400">Data moved (MB)</label>
+              <label htmlFor="behaviormonitor-data-moved-mb" className="mb-1 block text-xs text-muted">Data moved (MB)</label>
               <Input id="behaviormonitor-data-moved-mb"
                 type="number"
                 step="0.1"
@@ -232,12 +232,12 @@ export function BehaviorMonitorPage() {
             </div>
           </div>
           <div className="flex items-center justify-between pt-2">
-            <label className="flex items-center gap-2 text-xs text-slate-400">
+            <label className="flex items-center gap-2 text-xs text-muted">
               <input
                 type="checkbox"
                 checked={form.is_synthetic}
                 onChange={(e) => setForm({ ...form, is_synthetic: e.target.checked })}
-                className="accent-cyan-400"
+                className="accent-green"
               />
               This is only a test
             </label>
@@ -248,24 +248,24 @@ export function BehaviorMonitorPage() {
         </Card>
 
         <Card>
-          <h2 className="mb-3 text-sm font-semibold text-slate-100">How unusual (0 to 100)</h2>
+          <h2 className="mb-3 text-sm font-semibold text-ink">How unusual (0 to 100)</h2>
           <div className="h-56">
             <ResponsiveContainer width="100%" height="100%">
               <BarChart data={chartData}>
-                <CartesianGrid strokeDasharray="3 3" stroke="#1E293B" />
-                <XAxis dataKey="actor" stroke="#64748B" fontSize={10} />
-                <YAxis domain={[0, 100]} stroke="#64748B" fontSize={10} />
+                <CartesianGrid strokeDasharray="3 3" stroke="#DDDFDA" />
+                <XAxis dataKey="actor" stroke="#5B625D" fontSize={10} />
+                <YAxis domain={[0, 100]} stroke="#5B625D" fontSize={10} />
                 <Tooltip
                   contentStyle={{
-                    backgroundColor: '#0D1220',
-                    borderColor: '#334155',
+                    backgroundColor: '#FFFFFF',
+                    borderColor: '#DDDFDA',
                     borderRadius: '8px',
                     fontSize: '12px',
                   }}
                 />
                 <Bar dataKey="score" radius={[6, 6, 0, 0]}>
                   {chartData.map((entry, idx) => (
-                    <Cell key={idx} fill={entry.isAnomaly ? '#EF4444' : '#22C55E'} />
+                    <Cell key={idx} fill={entry.isAnomaly ? '#B3202A' : '#0F6B3F'} />
                   ))}
                 </Bar>
               </BarChart>
@@ -275,17 +275,17 @@ export function BehaviorMonitorPage() {
       </div>
 
       <Card>
-        <h2 className="mb-3 text-sm font-semibold text-slate-100">Recent activity</h2>
+        <h2 className="mb-3 text-sm font-semibold text-ink">Recent activity</h2>
         <div className="space-y-3">
           {items.map((a) => (
             <div
               key={a.id}
-              className="rounded-xl border border-slate-800 bg-[#080B14]/70 p-4 text-xs"
+              className="rounded-xl border border-line bg-white p-4 text-xs"
             >
               <div className="flex flex-wrap items-center justify-between gap-2">
                 <div className="flex flex-wrap items-center gap-2">
-                  <span className="font-mono font-semibold text-cyan-300">{a.actor_id}</span>
-                  <span className="text-slate-400">
+                  <span className="font-mono font-semibold text-green">{a.actor_id}</span>
+                  <span className="text-muted">
                     {a.event_type} · {a.resource}
                   </span>
                   <SeverityBadge severity={a.severity} />
@@ -293,7 +293,7 @@ export function BehaviorMonitorPage() {
                   {a.is_synthetic && <SyntheticBadge />}
                 </div>
                 <div className="flex items-center gap-2">
-                  <span className="font-bold text-slate-100">Score: {Math.round(a.anomaly_score)}</span>
+                  <span className="font-bold text-ink">Score: {Math.round(a.anomaly_score)}</span>
                   <Select
                     className="w-36 py-1 text-xs"
                     value={a.investigation_status}
@@ -308,13 +308,13 @@ export function BehaviorMonitorPage() {
                   </Select>
                 </div>
               </div>
-              <p className="mt-2 text-slate-300">{a.explanation}</p>
+              <p className="mt-2 text-muted">{a.explanation}</p>
               {a.unusual_features?.length > 0 && (
                 <div className="mt-2.5 flex flex-wrap gap-2">
                   {a.unusual_features.map((f) => (
                     <span
                       key={f.feature}
-                      className="rounded-md border border-orange-500/30 bg-orange-500/10 px-2 py-1 font-mono text-xs text-orange-300"
+                      className="rounded-md border border-gold bg-white px-2 py-1 font-mono text-xs text-ink"
                     >
                       {f.feature}: {f.value} (avg {f.baseline_mean}, z={f.z_score > 0 ? '+' : ''}
                       {f.z_score})
@@ -322,7 +322,7 @@ export function BehaviorMonitorPage() {
                   ))}
                 </div>
               )}
-              <div className="mt-2 text-xs text-slate-400">
+              <div className="mt-2 text-xs text-muted">
                 Model: v{a.model_version} ({a.model_status}) · {formatDateTime(a.created_at)}
               </div>
             </div>

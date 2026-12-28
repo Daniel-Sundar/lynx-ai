@@ -14,8 +14,8 @@ export function ClickedHelp() {
   const [picked, setPicked] = useState<string | null>(null);
   const current = CASES.find((c) => c.key === picked);
   return (
-    <section className="rounded-xl border border-slate-700 bg-[#0D1220] p-5" aria-label="Help if you already clicked">
-      <h3 className="text-base font-semibold text-slate-50">What happened?</h3>
+    <section className="rounded-xl border border-line bg-white p-5" aria-label="Help if you already clicked">
+      <h3 className="text-base font-semibold text-ink">What happened?</h3>
       <div className="mt-3 grid gap-2 sm:grid-cols-2">
         {CASES.map(({ key, label, icon: Icon }) => (
           <button
@@ -25,7 +25,7 @@ export function ClickedHelp() {
             onClick={() => setPicked(key)}
             className={cn(
               'flex min-h-[48px] items-center gap-3 rounded-lg border px-4 py-2.5 text-left text-sm font-medium transition',
-              picked === key ? 'border-cyan-400 bg-cyan-500/15 text-cyan-200' : 'border-slate-700 bg-slate-900/60 text-slate-200 hover:border-slate-500',
+              picked === key ? 'border-green bg-green text-white' : 'border-line bg-white text-ink hover:border-line',
             )}
           >
             <Icon className="h-4 w-4 shrink-0" aria-hidden /> {label}
@@ -33,7 +33,7 @@ export function ClickedHelp() {
         ))}
       </div>
       {current && (
-        <ol className="mt-4 list-decimal space-y-2 pl-5 text-sm leading-relaxed text-slate-200" aria-live="polite">
+        <ol className="mt-4 list-decimal space-y-2 pl-5 text-sm leading-relaxed text-ink" aria-live="polite">
           {current.steps.map((s) => <li key={s}>{s}</li>)}
         </ol>
       )}

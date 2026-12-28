@@ -1,35 +1,25 @@
 /** @type {import('tailwindcss').Config} */
+// One flat tone per colour. White 60%, red 15%, green 15%, gold 10%; ink, muted, line and mist only carry text and edges.
+// Only these names exist, so a colour from outside the palette cannot slip in.
 export default {
-  darkMode: ['class'],
   content: ['./index.html', './src/**/*.{ts,tsx}'],
   theme: {
+    colors: {
+      transparent: 'transparent',
+      current: 'currentColor',
+      white: '#FFFFFF',
+      red: '#B3202A',
+      green: '#0F6B3F',
+      gold: '#E0A92E',
+      ink: '#1F2421',
+      muted: '#5B625D',
+      line: '#DDDFDA',
+      mist: '#F5F6F3',
+    },
     extend: {
-      colors: {
-        lynx: {
-          bg: '#080B14',
-          surface: '#0D1220',
-          card: '#111827',
-          border: '#1E293B',
-          cyan: '#22D3EE',
-          violet: '#8B5CF6',
-          success: '#22C55E',
-          warning: '#F59E0B',
-          critical: '#EF4444',
-          text: '#F8FAFC',
-          muted: '#94A3B8',
-        },
-      },
       fontFamily: {
         sans: ['Inter', 'system-ui', '-apple-system', 'Segoe UI', 'sans-serif'],
         mono: ['JetBrains Mono', 'Fira Code', 'ui-monospace', 'monospace'],
-      },
-      boxShadow: {
-        'lynx-glow': '0 0 24px rgba(34, 211, 238, 0.14)',
-        'violet-glow': '0 0 24px rgba(139, 92, 246, 0.14)',
-      },
-      backgroundImage: {
-        'lynx-grid':
-          'linear-gradient(to right, rgba(148,163,184,0.04) 1px, transparent 1px), linear-gradient(to bottom, rgba(148,163,184,0.04) 1px, transparent 1px)',
       },
     },
   },

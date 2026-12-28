@@ -37,9 +37,9 @@ function ProtectedRoute({ children }: { children: React.ReactNode }) {
   const { user, loading } = useAuth();
   if (loading) {
     return (
-      <div className="flex min-h-screen flex-col items-center justify-center bg-[#080B14] text-slate-300">
+      <div className="flex min-h-screen flex-col items-center justify-center bg-white text-muted">
         <LynxLogo size={48} showWordmark={false} />
-        <p className="mt-4 text-xs font-medium text-slate-300">
+        <p className="mt-4 text-xs font-medium text-muted">
           Loading
         </p>
       </div>

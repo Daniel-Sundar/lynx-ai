@@ -21,22 +21,22 @@ export function UsersCard() {
   return (
     <Card className="space-y-3">
       <div className="flex items-center gap-2">
-        <Users className="h-4 w-4 text-cyan-400" />
-        <h2 className="text-sm font-semibold text-slate-100">People and access</h2>
+        <Users className="h-4 w-4 text-green" />
+        <h2 className="text-sm font-semibold text-ink">People and access</h2>
       </div>
-      <p className="text-xs text-slate-400">
+      <p className="text-xs text-muted">
         Viewers can scan and see their own results. Analysts see everything and handle incidents and blocks. Admins also manage people.
       </p>
       {error && <ErrorBanner message={(error as Error).message} />}
-      <ul className="divide-y divide-slate-800/70">
+      <ul className="divide-y divide-line">
         {users.data?.map((u) => (
           <li key={u.id} className="flex flex-col gap-2 py-2.5 text-xs sm:flex-row sm:items-center sm:justify-between">
             <div className="min-w-0">
-              <div className="font-medium text-slate-100">{u.full_name}{!u.is_active && <span className="ml-2 text-red-400">Disabled</span>}</div>
-              <div className="truncate text-slate-400">{u.email}</div>
+              <div className="font-medium text-ink">{u.full_name}{!u.is_active && <span className="ml-2 text-red">Disabled</span>}</div>
+              <div className="truncate text-muted">{u.email}</div>
             </div>
             {u.id === me?.id ? (
-              <span className="text-slate-400">You ({u.role})</span>
+              <span className="text-muted">You ({u.role})</span>
             ) : (
               <div className="flex gap-2">
                 <Select aria-label={`Role for ${u.full_name}`} className="w-28 py-1 text-xs" value={u.role} disabled={update.isPending} onChange={(e) => update.mutate({ id: u.id, role: e.target.value })}>

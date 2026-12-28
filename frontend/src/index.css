@@ -7,68 +7,44 @@
   body,
   #root {
     min-height: 100%;
-    background-color: #080b14;
-    color: #f8fafc;
+    background-color: theme('colors.white');
+    color: theme('colors.ink');
     font-family: 'Inter', system-ui, -apple-system, sans-serif;
   }
 
   * {
     scrollbar-width: thin;
-    scrollbar-color: #1e293b #080b14;
-  }
-
-  *::-webkit-scrollbar {
-    width: 7px;
-    height: 7px;
-  }
-
-  *::-webkit-scrollbar-track {
-    background: #080b14;
-  }
-
-  *::-webkit-scrollbar-thumb {
-    background-color: #1e293b;
-    border-radius: 9999px;
+    scrollbar-color: theme('colors.line') theme('colors.white');
   }
 }
 
 .lynx-card {
-  background: linear-gradient(180deg, rgba(17, 24, 39, 0.86) 0%, rgba(13, 18, 32, 0.92) 100%);
-  border: 1px solid rgba(148, 163, 184, 0.12);
-  backdrop-filter: blur(12px);
+  background: theme('colors.white');
+  border: 1px solid theme('colors.line');
 }
 
-.lynx-card-hover {
-  transition: border-color 0.2s ease, box-shadow 0.2s ease, transform 0.2s ease;
-}
-
-.lynx-card-hover:hover {
-  border-color: rgba(34, 211, 238, 0.35);
-  box-shadow: 0 0 24px rgba(34, 211, 238, 0.08);
-}
-
-/* React Flow dark SOC overrides */
+/* Connections map */
 .react-flow__controls button {
-  background: #111827 !important;
-  color: #f8fafc !important;
-  border-color: #1e293b !important;
+  background: theme('colors.white') !important;
+  color: theme('colors.ink') !important;
+  border-color: theme('colors.line') !important;
 }
 
 .react-flow__controls button:hover {
-  background: #1e293b !important;
+  background: theme('colors.mist') !important;
 }
 
 .react-flow__minimap {
-  background: #0d1220 !important;
-  border: 1px solid #1e293b !important;
+  background: theme('colors.white') !important;
+  border: 1px solid theme('colors.line') !important;
   border-radius: 8px;
 }
 
 .react-flow__edge-text {
-  fill: #e2e8f0 !important;
+  fill: theme('colors.ink') !important;
   font-size: 10px !important;
 }
 
 .react-flow__edge-textbg {
-  fill: #0d1220 !important;
+  fill: theme('colors.white') !important;
 }

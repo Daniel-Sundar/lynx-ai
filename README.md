@@ -26,9 +26,15 @@ LYNX AI works like a security analyst for individuals, schools, startups and sma
 
 ---
 
+## Colours
+
+White about 60%, red 15%, green 15%, gold 10%, each as one flat tone. They are defined once in `frontend/tailwind.config.js`, and colours outside that list do not exist in the build. Red marks danger, green marks safe, gold marks the main button and the current page. Every result also has its own icon and words, so nobody has to rely on colour.
+
+---
+
 ## Technology Stack
 
-- **Frontend:** React 18, TypeScript, Vite, Tailwind CSS, Lucide React, Framer Motion, React Router, TanStack Query, React Hook Form, Zod, Recharts, React Flow (`@xyflow/react`), Vitest, ESLint
+- **Frontend:** React 18, TypeScript, Vite, Tailwind CSS, Lucide React, React Router, TanStack Query, React Hook Form, Zod, Recharts, React Flow (`@xyflow/react`), Vitest, ESLint
 - **Backend:** Python 3.11+ (tested on 3.13), FastAPI, Pydantic v2, SQLAlchemy 2, Alembic, SQLite (local dev default) / PostgreSQL (Docker Compose), JWT + refresh-token rotation, Argon2id (`argon2-cffi`), HTTPX, ReportLab, Pytest
 - **AI / ML:** PyTorch (CUDA 12.6 tested on RTX 3050 6GB; CPU-compatible default), Hugging Face Transformers & Datasets, XGBoost (native TreeSHAP `pred_contribs`), Scikit-learn, Pandas, NumPy, Joblib, SHAP, Matplotlib, Seaborn
 

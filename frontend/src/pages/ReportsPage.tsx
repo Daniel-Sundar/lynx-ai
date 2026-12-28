@@ -70,10 +70,10 @@ export function ReportsPage() {
       )}
 
       <Card className="space-y-4">
-        <h2 className="text-sm font-semibold text-slate-100">New report</h2>
+        <h2 className="text-sm font-semibold text-ink">New report</h2>
         <div className="grid gap-3 md:grid-cols-4">
           <div className="md:col-span-2">
-            <label htmlFor="reports-title-optional" className="mb-1 block text-xs text-slate-400">Title (optional)</label>
+            <label htmlFor="reports-title-optional" className="mb-1 block text-xs text-muted">Title (optional)</label>
             <Input id="reports-title-optional"
               placeholder="For example: Weekly summary"
               value={title}
@@ -81,7 +81,7 @@ export function ReportsPage() {
             />
           </div>
           <div>
-            <label htmlFor="reports-type" className="mb-1 block text-xs text-slate-400">Type</label>
+            <label htmlFor="reports-type" className="mb-1 block text-xs text-muted">Type</label>
             <Select id="reports-type"
               value={reportType}
               onChange={(e) => setReportType(e.target.value as typeof reportType)}
@@ -93,7 +93,7 @@ export function ReportsPage() {
             </Select>
           </div>
           <div>
-            <label htmlFor="reports-format" className="mb-1 block text-xs text-slate-400">Format</label>
+            <label htmlFor="reports-format" className="mb-1 block text-xs text-muted">Format</label>
             <Select id="reports-format" value={format} onChange={(e) => setFormat(e.target.value as 'pdf' | 'json')}>
               <option value="pdf">PDF</option>
               <option value="json">Data file (JSON)</option>
@@ -101,12 +101,12 @@ export function ReportsPage() {
           </div>
         </div>
         <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
-          <label className="flex items-center gap-2 text-xs text-slate-400">
+          <label className="flex items-center gap-2 text-xs text-muted">
             <input
               type="checkbox"
               checked={includeSynthetic}
               onChange={(e) => setIncludeSynthetic(e.target.checked)}
-              className="accent-cyan-400"
+              className="accent-green"
             />
             Include example records
           </label>
@@ -117,7 +117,7 @@ export function ReportsPage() {
       </Card>
 
       <Card>
-        <h2 className="mb-3 text-sm font-semibold text-slate-100">Your reports</h2>
+        <h2 className="mb-3 text-sm font-semibold text-ink">Your reports</h2>
         {(reportsQuery.data?.items || []).length === 0 ? (
           <EmptyState
             icon={<FileText className="h-5 w-5" />}
@@ -129,21 +129,21 @@ export function ReportsPage() {
             {(reportsQuery.data?.items || []).map((r) => (
               <div
                 key={r.id}
-                className="flex flex-col gap-3 rounded-xl border border-slate-800 bg-[#080B14]/70 p-4 sm:flex-row sm:items-center sm:justify-between"
+                className="flex flex-col gap-3 rounded-xl border border-line bg-white p-4 sm:flex-row sm:items-center sm:justify-between"
               >
                 <div className="flex items-start gap-3">
-                  <div className="rounded-lg bg-slate-800/80 p-2 text-cyan-400">
+                  <div className="rounded-lg bg-mist p-2 text-green">
                     {r.format === 'pdf' ? <FileText className="h-4 w-4" /> : <FileJson className="h-4 w-4" />}
                   </div>
                   <div>
                     <div className="flex flex-wrap items-center gap-2">
-                      <span className="text-sm font-semibold text-slate-100">{r.title}</span>
-                      <Badge className="border-cyan-500/25 bg-cyan-500/10 text-xs text-cyan-300">
+                      <span className="text-sm font-semibold text-ink">{r.title}</span>
+                      <Badge className="border-green bg-white text-xs text-green">
                         {r.format.toUpperCase()}
                       </Badge>
                       {r.is_synthetic_included && <SyntheticBadge />}
                     </div>
-                    <p className="mt-0.5 text-xs text-slate-400">
+                    <p className="mt-0.5 text-xs text-muted">
                       {r.report_type} · {formatBytes(r.file_size_bytes)} · {formatDateTime(r.created_at)}
                     </p>
                   </div>

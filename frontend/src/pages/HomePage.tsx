@@ -87,10 +87,10 @@ export function HomePage() {
   };
 
   return (
-    <div className="mx-auto max-w-3xl space-y-8 py-2 sm:py-8">
-      <div>
-        <h1 className="text-3xl font-bold tracking-tight text-slate-50 sm:text-4xl">Is it safe? Check before you click.</h1>
-        <p className="mt-2 text-base text-slate-300">Paste a link, an email or a text message. We never open it.</p>
+    <div className="mx-auto max-w-4xl space-y-6">
+      <div className="rounded-2xl border-b-[10px] border-gold bg-red p-6 text-white sm:p-8">
+        <h1 className="text-3xl font-bold tracking-tight sm:text-4xl">Is it safe? Check before you click.</h1>
+        <p className="mt-2 text-base">Paste a link, an email or a text message. We never open it.</p>
       </div>
 
       <form
@@ -98,11 +98,11 @@ export function HomePage() {
         onDragOver={(e) => { e.preventDefault(); setDragging(true); }}
         onDragLeave={() => setDragging(false)}
         onDrop={(e) => { e.preventDefault(); setDragging(false); choose(e.dataTransfer.files[0]); }}
-        className={cn('rounded-2xl border bg-[#0D1220] p-3 transition focus-within:border-cyan-400/70', dragging ? 'border-cyan-400' : 'border-slate-700')}
+        className={cn('rounded-2xl border-2 bg-white p-3 transition focus-within:border-green', dragging ? 'border-gold' : 'border-green')}
       >
         {file ? (
           <div className="flex min-h-[132px] items-center justify-between gap-3 px-3">
-            <span className="flex min-w-0 items-center gap-3 text-base text-slate-100"><Paperclip className="h-5 w-5 shrink-0 text-cyan-400" aria-hidden /> <span className="truncate">{file.name}</span></span>
+            <span className="flex min-w-0 items-center gap-3 text-base text-ink"><Paperclip className="h-5 w-5 shrink-0 text-green" aria-hidden /> <span className="truncate">{file.name}</span></span>
             <Button type="button" variant="ghost" onClick={() => setFile(null)}><X className="h-4 w-4" /> Remove</Button>
           </div>
         ) : (
@@ -115,7 +115,7 @@ export function HomePage() {
             onChange={(e) => setText(e.target.value)}
             onKeyDown={onKeyDown}
             placeholder="Paste a link or message here"
-            className="block w-full resize-y bg-transparent px-3 py-2 text-base text-slate-50 placeholder-slate-400 focus:outline-none"
+            className="block w-full resize-y bg-transparent px-3 py-2 text-base text-ink placeholder-muted focus:outline-none"
           />
         )}
         <div className="mt-2 flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
@@ -125,11 +125,11 @@ export function HomePage() {
         </div>
       </form>
 
-      {hint && <p role="alert" className="text-sm text-amber-200">{hint}</p>}
+      {hint && <p role="alert" className="text-sm text-ink">{hint}</p>}
       {check.error && <ErrorBanner message={(check.error as Error).message} />}
 
       {waiting > 0 && (
-        <Link to="/defense" className="flex min-h-[56px] items-center gap-3 rounded-xl border border-amber-500/40 bg-amber-500/10 px-4 py-3 text-sm font-medium text-amber-100 hover:bg-amber-500/15">
+        <Link to="/defense" className="flex min-h-[56px] items-center gap-3 rounded-xl border border-gold bg-gold px-4 py-3 text-sm font-semibold text-ink hover:border-ink">
           <ShieldAlert className="h-5 w-5 shrink-0" aria-hidden />
           <span className="flex-1">{waiting === 1 ? '1 block needs your decision' : `${waiting} blocks need your decision`}</span>
           <ArrowRight className="h-4 w-4" aria-hidden />
@@ -139,14 +139,14 @@ export function HomePage() {
       {recent.data && (recent.data.items.length > 0 ? (
         <section>
           <div className="mb-3 flex items-baseline justify-between">
-            <h2 className="text-lg font-semibold text-slate-100">Recent checks</h2>
-            <Link to="/history" className="text-sm font-medium text-cyan-400 hover:underline">See all</Link>
+            <h2 className="text-lg font-semibold text-ink">Recent checks</h2>
+            <Link to="/history" className="text-sm font-medium text-green hover:underline">See all</Link>
           </div>
           <CheckList items={recent.data.items} />
         </section>
       ) : (
         <section>
-          <h2 className="flex items-center gap-2 text-base font-semibold text-slate-100"><ShieldQuestion className="h-5 w-5 text-cyan-400" aria-hidden /> Not sure how it works? Try one of these</h2>
+          <h2 className="flex items-center gap-2 text-base font-semibold text-ink"><ShieldQuestion className="h-5 w-5 text-green" aria-hidden /> Not sure how it works? Try one of these</h2>
           <div className="mt-3 flex flex-wrap gap-2">
             {EXAMPLES.map((ex) => <Button key={ex.label} variant="secondary" size="lg" onClick={() => { setFile(null); setText(ex.text); }}>{ex.label}</Button>)}
           </div>

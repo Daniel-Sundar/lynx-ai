@@ -89,8 +89,8 @@ export function ThreatScannerPage() {
           onClick={() => setTab('combined')}
           className={`inline-flex items-center gap-2 rounded-lg border px-4 py-2 text-xs font-medium transition ${
             tab === 'combined'
-              ? 'border-cyan-500/45 bg-cyan-500/15 text-cyan-300'
-              : 'border-slate-800 bg-slate-900/60 text-slate-400 hover:text-slate-100'
+              ? 'border-green bg-white text-green'
+              : 'border-line bg-white text-muted hover:text-ink'
           }`}
         >
           <Layers className="h-3.5 w-3.5" /> Link and message
@@ -99,8 +99,8 @@ export function ThreatScannerPage() {
           onClick={() => setTab('file')}
           className={`inline-flex items-center gap-2 rounded-lg border px-4 py-2 text-xs font-medium transition ${
             tab === 'file'
-              ? 'border-cyan-500/45 bg-cyan-500/15 text-cyan-300'
-              : 'border-slate-800 bg-slate-900/60 text-slate-400 hover:text-slate-100'
+              ? 'border-green bg-white text-green'
+              : 'border-line bg-white text-muted hover:text-ink'
           }`}
         >
           <FileUp className="h-3.5 w-3.5" /> File
@@ -113,7 +113,7 @@ export function ThreatScannerPage() {
         <Card className="space-y-4">
           <div className="grid gap-4 md:grid-cols-2">
             <div>
-              <label htmlFor="threatscanner-link-optional-never-opened" className="mb-1.5 block text-xs font-medium text-slate-300">
+              <label htmlFor="threatscanner-link-optional-never-opened" className="mb-1.5 block text-xs font-medium text-muted">
                 Link (optional, never opened)
               </label>
               <Input id="threatscanner-link-optional-never-opened"
@@ -123,7 +123,7 @@ export function ThreatScannerPage() {
               />
             </div>
             <div>
-              <label htmlFor="threatscanner-sender-optional" className="mb-1.5 block text-xs font-medium text-slate-300">
+              <label htmlFor="threatscanner-sender-optional" className="mb-1.5 block text-xs font-medium text-muted">
                 Sender (optional)
               </label>
               <Input id="threatscanner-sender-optional"
@@ -134,7 +134,7 @@ export function ThreatScannerPage() {
             </div>
           </div>
           <div>
-            <label htmlFor="threatscanner-subject-optional" className="mb-1.5 block text-xs font-medium text-slate-300">
+            <label htmlFor="threatscanner-subject-optional" className="mb-1.5 block text-xs font-medium text-muted">
               Subject (optional)
             </label>
             <Input id="threatscanner-subject-optional"
@@ -144,7 +144,7 @@ export function ThreatScannerPage() {
             />
           </div>
           <div>
-            <label htmlFor="threatscanner-message-optional" className="mb-1.5 block text-xs font-medium text-slate-300">
+            <label htmlFor="threatscanner-message-optional" className="mb-1.5 block text-xs font-medium text-muted">
               Message (optional)
             </label>
             <Textarea id="threatscanner-message-optional"
@@ -155,12 +155,12 @@ export function ThreatScannerPage() {
             />
           </div>
           <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
-            <label className="flex items-center gap-2 text-xs text-slate-400">
+            <label className="flex items-center gap-2 text-xs text-muted">
               <input
                 type="checkbox"
                 checked={enrich}
                 onChange={(e) => setEnrich(e.target.checked)}
-                className="rounded border-slate-700 bg-slate-900 accent-cyan-400"
+                className="rounded border-line bg-white accent-green"
               />
               Also ask outside services about the link (only if your administrator set them up)
             </label>
@@ -175,22 +175,22 @@ export function ThreatScannerPage() {
         </Card>
       ) : (
         <Card className="space-y-4">
-          <div className="flex flex-col items-center justify-center rounded-xl border-2 border-dashed border-slate-700/80 bg-[#080B14]/70 p-8 text-center">
-            <UploadCloud className="mb-2 h-8 w-8 text-cyan-400" />
-            <p className="text-sm font-medium text-slate-100">
+          <div className="flex flex-col items-center justify-center rounded-xl border-2 border-dashed border-line bg-white p-8 text-center">
+            <UploadCloud className="mb-2 h-8 w-8 text-green" />
+            <p className="text-sm font-medium text-ink">
               Choose a saved email or text file (.eml, .txt, .csv, .json, .log, .md)
             </p>
-            <p className="mt-1 text-xs text-slate-400">
+            <p className="mt-1 text-xs text-muted">
               Max 5 MB. Files are only read as text, never run.
             </p>
             <input
               type="file"
               accept=".txt,.eml,.csv,.json,.log,.md"
               onChange={(e) => setSelectedFile(e.target.files?.[0] || null)}
-              className="mt-4 text-xs text-slate-300 file:mr-3 file:rounded-lg file:border-0 file:bg-cyan-500/20 file:px-3 file:py-1.5 file:text-xs file:font-semibold file:text-cyan-300 hover:file:bg-cyan-500/30"
+              className="mt-4 text-xs text-muted file:mr-3 file:rounded-lg file:border-0 file:bg-white file:px-3 file:py-1.5 file:text-xs file:font-semibold file:text-green hover:file:bg-mist"
             />
             {selectedFile && (
-              <p className="mt-2 font-mono text-xs text-cyan-300">
+              <p className="mt-2 font-mono text-xs text-green">
                 Selected: {selectedFile.name} ({(selectedFile.size / 1024).toFixed(1)} KB)
               </p>
             )}

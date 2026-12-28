@@ -40,64 +40,64 @@ interface ThreatNodeData extends Record<string, unknown> {
 }
 
 const NODE_COLORS: Record<string, string> = {
-  incident: '#EF4444',
-  email: '#8B5CF6',
-  url: '#22D3EE',
-  domain: '#0EA5E9',
-  ip: '#F59E0B',
-  event: '#22C55E',
+  incident: '#B3202A',
+  email: '#E0A92E',
+  url: '#0F6B3F',
+  domain: '#1F2421',
+  ip: '#5B625D',
+  event: '#A9AFA8',
 };
 
 function ThreatIcon({ type }: { type: string }) {
   switch (type) {
     case 'incident':
-      return <ShieldAlert className="h-3.5 w-3.5 text-red-400" />;
+      return <ShieldAlert className="h-3.5 w-3.5 text-red" />;
     case 'email':
-      return <MailWarning className="h-3.5 w-3.5 text-violet-400" />;
+      return <MailWarning className="h-3.5 w-3.5 text-green" />;
     case 'url':
-      return <Link2 className="h-3.5 w-3.5 text-cyan-400" />;
+      return <Link2 className="h-3.5 w-3.5 text-green" />;
     case 'domain':
-      return <Globe className="h-3.5 w-3.5 text-sky-400" />;
+      return <Globe className="h-3.5 w-3.5 text-green" />;
     case 'ip':
-      return <Network className="h-3.5 w-3.5 text-amber-400" />;
+      return <Network className="h-3.5 w-3.5 text-ink" />;
     default:
-      return <Zap className="h-3.5 w-3.5 text-emerald-400" />;
+      return <Zap className="h-3.5 w-3.5 text-green" />;
   }
 }
 
 function CustomThreatNode({ data, selected }: NodeProps<Node<ThreatNodeData>>) {
-  const accent = NODE_COLORS[data.indicatorType] || '#64748B';
+  const accent = NODE_COLORS[data.indicatorType] || '#5B625D';
   return (
     <div
-      className={`w-48 rounded-xl border bg-[#0D1220]/95 px-3 py-2.5 shadow-xl transition ${
-        selected ? 'ring-2 ring-cyan-400' : ''
+      className={`w-48 rounded-xl border bg-white px-3 py-2.5 transition ${
+        selected ? 'ring-2 ring-green' : ''
       }`}
-      style={{ borderColor: selected ? '#22D3EE' : `${accent}80` }}
+      style={{ borderColor: selected ? '#0F6B3F' : accent }}
     >
-      <Handle type="target" position={Position.Left} className="!bg-cyan-400" />
+      <Handle type="target" position={Position.Left} className="!bg-gold" />
       <div className="flex items-center justify-between gap-1">
         <div className="flex items-center gap-1.5">
           <ThreatIcon type={data.indicatorType} />
-          <span className="font-mono text-xs font-semibold uppercase text-slate-300">
+          <span className="font-mono text-xs font-semibold uppercase text-muted">
             {data.indicatorType}
           </span>
         </div>
         {data.isSynthetic && (
-          <span className="rounded bg-amber-500/20 px-1 py-0.5 text-[9px] font-semibold text-amber-300">
+          <span className="rounded bg-white px-1 py-0.5 text-[9px] font-semibold text-ink">
             DEMO
           </span>
         )}
       </div>
-      <div className="mt-1 truncate font-mono text-xs font-medium text-slate-100">
+      <div className="mt-1 truncate font-mono text-xs font-medium text-ink">
         {data.label}
       </div>
       <div className="mt-1.5 flex items-center justify-between text-xs">
-        <span className="capitalize text-slate-400">{data.reputation}</span>
-        <span className="uppercase font-semibold" style={{ color: accent }}>
+        <span className="capitalize text-muted">{data.reputation}</span>
+        <span className="font-semibold uppercase text-ink">
           {data.severity}
         </span>
       </div>
-      <Handle type="source" position={Position.Right} className="!bg-violet-400" />
+      <Handle type="source" position={Position.Right} className="!bg-green" />
     </div>
   );
 }
@@ -130,9 +130,9 @@ export function ThreatGraphPage() {
     () =>
       (graphQuery.data?.edges || []).map((e) => ({
         ...e,
-        style: { stroke: e.animated ? '#22D3EE' : '#64748B', strokeWidth: 1.8 },
-        labelBgStyle: { fill: '#0D1220', fillOpacity: 0.9 },
-        labelStyle: { fill: '#CBD5E1', fontSize: 10 },
+        style: { stroke: e.animated ? '#0F6B3F' : '#5B625D', strokeWidth: 1.8 },
+        labelBgStyle: { fill: '#FFFFFF', fillOpacity: 0.9 },
+        labelStyle: { fill: '#1F2421', fontSize: 10 },
       })),
     [graphQuery.data?.edges],
   );
@@ -147,8 +147,8 @@ export function ThreatGraphPage() {
             onClick={() => setIncludeSynthetic((v) => !v)}
             className={`inline-flex items-center gap-1.5 rounded-lg border px-3 py-1.5 text-xs font-medium ${
               includeSynthetic
-                ? 'border-amber-500/40 bg-amber-500/10 text-amber-300'
-                : 'border-slate-700 bg-slate-900 text-slate-400'
+                ? 'border-gold bg-white text-ink'
+                : 'border-line bg-white text-muted'
             }`}
           >
             <FlaskConical className="h-3.5 w-3.5" />
@@ -175,12 +175,12 @@ export function ThreatGraphPage() {
             <option value="event">Events</option>
           </Select>
         </div>
-        <div className="flex flex-wrap items-center gap-3 text-xs text-slate-400">
+        <div className="flex flex-wrap items-center gap-3 text-xs text-muted">
           <span>
-            <strong className="text-slate-100">{graphQuery.data?.counts.nodes ?? 0}</strong> nodes
+            <strong className="text-ink">{graphQuery.data?.counts.nodes ?? 0}</strong> nodes
           </span>
           <span>
-            <strong className="text-slate-100">{graphQuery.data?.counts.edges ?? 0}</strong> edges
+            <strong className="text-ink">{graphQuery.data?.counts.edges ?? 0}</strong> edges
           </span>
           {Object.entries(NODE_COLORS).map(([k, col]) => (
             <span key={k} className="inline-flex items-center gap-1 capitalize">
@@ -192,23 +192,23 @@ export function ThreatGraphPage() {
       </Card>
 
       <div className="grid gap-4 lg:grid-cols-4">
-        <div className="h-[520px] overflow-hidden rounded-xl border border-slate-800 bg-[#080B14] lg:col-span-3">
+        <div className="h-[520px] overflow-hidden rounded-xl border border-line bg-white lg:col-span-3">
           <ReactFlow
             nodes={graphQuery.data?.nodes || []}
             edges={styledEdges}
             nodeTypes={nodeTypes}
             fitView
             onNodeClick={(_evt, node) => setSelectedNode(node.data)}
-            colorMode="dark"
+            colorMode="light"
           >
-            <Background color="#1E293B" gap={24} />
+            <Background color="#DDDFDA" gap={24} />
             <Controls />
-            <MiniMap nodeColor={(n) => NODE_COLORS[(n.data as ThreatNodeData)?.indicatorType] || '#64748B'} />
+            <MiniMap nodeColor={(n) => NODE_COLORS[(n.data as ThreatNodeData)?.indicatorType] || '#5B625D'} />
           </ReactFlow>
         </div>
 
         <Card className="space-y-3">
-          <h3 className="text-xs font-semibold uppercase tracking-wider text-slate-300">
+          <h3 className="text-xs font-semibold uppercase tracking-wider text-muted">
             Node Details
           </h3>
           {selectedNode ? (
@@ -219,39 +219,39 @@ export function ThreatGraphPage() {
                 {selectedNode.isSynthetic && <SyntheticBadge />}
               </div>
               <div>
-                <div className="text-xs uppercase text-slate-400">Indicator Value</div>
-                <div className="mt-0.5 break-all font-mono text-slate-100">
+                <div className="text-xs uppercase text-muted">Indicator Value</div>
+                <div className="mt-0.5 break-all font-mono text-ink">
                   {selectedNode.fullValue}
                 </div>
               </div>
               <div className="grid grid-cols-2 gap-2">
-                <div className="rounded-lg border border-slate-800 bg-[#080B14]/70 p-2">
-                  <div className="text-xs text-slate-400">Reputation</div>
-                  <div className="capitalize font-medium text-slate-200">{selectedNode.reputation}</div>
+                <div className="rounded-lg border border-line bg-white p-2">
+                  <div className="text-xs text-muted">Reputation</div>
+                  <div className="capitalize font-medium text-ink">{selectedNode.reputation}</div>
                 </div>
-                <div className="rounded-lg border border-slate-800 bg-[#080B14]/70 p-2">
-                  <div className="text-xs text-slate-400">Confidence</div>
-                  <div className="font-medium text-slate-200">
+                <div className="rounded-lg border border-line bg-white p-2">
+                  <div className="text-xs text-muted">Confidence</div>
+                  <div className="font-medium text-ink">
                     {selectedNode.confidence ? `${Math.round(selectedNode.confidence * 100)}%` : '—'}
                   </div>
                 </div>
               </div>
               <div>
-                <div className="text-xs uppercase text-slate-400">Source</div>
-                <div className="text-slate-300">{selectedNode.source}</div>
+                <div className="text-xs uppercase text-muted">Source</div>
+                <div className="text-muted">{selectedNode.source}</div>
               </div>
-              <div className="text-xs text-slate-400">
+              <div className="text-xs text-muted">
                 <div>First seen: {formatDateTime(selectedNode.firstSeenAt)}</div>
                 <div>Last seen: {formatDateTime(selectedNode.lastSeenAt)}</div>
               </div>
             </div>
           ) : (
-            <p className="text-xs text-slate-400">
+            <p className="text-xs text-muted">
               Click any node in the graph to inspect its indicator value, reputation, provenance, and timestamps.
             </p>
           )}
-          <div className="border-t border-slate-800 pt-3 text-xs text-slate-400">
-            Nodes tagged <span className="text-amber-300">DEMO</span> represent clearly labeled synthetic walkthrough relationships using RFC 2606 / RFC 5737 test values.
+          <div className="border-t border-line pt-3 text-xs text-muted">
+            Nodes tagged <span className="text-ink">DEMO</span> represent clearly labeled synthetic walkthrough relationships using RFC 2606 / RFC 5737 test values.
           </div>
         </Card>
       </div>

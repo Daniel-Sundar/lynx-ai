@@ -34,7 +34,7 @@ describe('sign-in', () => {
     vi.stubGlobal('fetch', respond({ allow_registration: false, signup_role: 'viewer', demo_account: null }));
     show(<LoginPage />);
     await vi.waitFor(() => expect(screen.queryByText(/Create an account/i)).not.toBeInTheDocument());
-    expect(screen.getByRole('heading', { name: /LYNX AI/i })).toBeInTheDocument();
+    expect(screen.getByRole('heading', { name: 'Sign in' })).toBeInTheDocument();
     expect(screen.queryByText(/Fill it in/i)).not.toBeInTheDocument();
   });
 

@@ -3,9 +3,8 @@ import { Link, useNavigate } from 'react-router-dom';
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { z } from 'zod';
-import { motion } from 'framer-motion';
 import { UserPlus } from 'lucide-react';
-import { LynxLogo } from '@/components/ui/LynxLogo';
+import { AuthFrame } from '@/components/layout/AuthFrame';
 import { Button, ErrorBanner, Input } from '@/components/ui/primitives';
 import { useAuth } from '@/hooks/useAuth';
 
@@ -43,16 +42,10 @@ export function RegisterPage() {
   };
 
   return (
-    <div className="flex min-h-screen items-center justify-center bg-[#080B14] bg-lynx-grid bg-[size:32px_32px] p-4">
-      <motion.div
-        initial={{ opacity: 0, y: 14 }}
-        animate={{ opacity: 1, y: 0 }}
-        className="w-full max-w-md rounded-2xl border border-slate-800/90 bg-[#0D1220]/90 p-8 shadow-2xl backdrop-blur-xl"
-      >
-        <div className="mb-6 flex flex-col items-center text-center">
-          <LynxLogo size={42} showWordmark={false} />
-          <h1 className="mt-3 text-xl font-bold text-slate-50">Create your account</h1>
-          <p className="mt-1 text-xs text-slate-400">
+    <AuthFrame>
+        <div className="mb-6">
+          <h1 className="text-2xl font-bold tracking-tight text-ink">Create your account</h1>
+          <p className="mt-1 text-xs text-muted">
             You can start checking links and messages right away.
           </p>
         </div>
@@ -65,23 +58,23 @@ export function RegisterPage() {
 
         <form onSubmit={handleSubmit(onSubmit)} className="space-y-3.5">
           <div>
-            <label htmlFor="register-your-name" className="mb-1 block text-xs font-medium text-slate-300">Your name</label>
+            <label htmlFor="register-your-name" className="mb-1 block text-xs font-medium text-muted">Your name</label>
             <Input id="register-your-name" placeholder="Jordan Rivera" {...register('full_name')} />
-            {errors.full_name && <p className="mt-1 text-xs text-red-400">{errors.full_name.message}</p>}
+            {errors.full_name && <p className="mt-1 text-xs text-red">{errors.full_name.message}</p>}
           </div>
           <div>
-            <label htmlFor="register-email" className="mb-1 block text-xs font-medium text-slate-300">Email</label>
+            <label htmlFor="register-email" className="mb-1 block text-xs font-medium text-muted">Email</label>
             <Input id="register-email" type="email" placeholder="jordan@org.example" {...register('email')} />
-            {errors.email && <p className="mt-1 text-xs text-red-400">{errors.email.message}</p>}
+            {errors.email && <p className="mt-1 text-xs text-red">{errors.email.message}</p>}
           </div>
           <div>
-            <label htmlFor="register-department" className="mb-1 block text-xs font-medium text-slate-300">Department</label>
+            <label htmlFor="register-department" className="mb-1 block text-xs font-medium text-muted">Department</label>
             <Input id="register-department" placeholder="General" {...register('department')} />
           </div>
           <div>
-            <label htmlFor="register-password" className="mb-1 block text-xs font-medium text-slate-300">Password</label>
+            <label htmlFor="register-password" className="mb-1 block text-xs font-medium text-muted">Password</label>
             <Input id="register-password" type="password" placeholder="At least 10 characters" {...register('password')} />
-            {errors.password && <p className="mt-1 text-xs text-red-400">{errors.password.message}</p>}
+            {errors.password && <p className="mt-1 text-xs text-red">{errors.password.message}</p>}
           </div>
 
           <Button type="submit" className="w-full" size="lg" loading={isSubmitting}>
@@ -89,13 +82,12 @@ export function RegisterPage() {
           </Button>
         </form>
 
-        <p className="mt-5 text-center text-xs text-slate-400">
+        <p className="mt-5 text-center text-xs text-muted">
           Already registered?{' '}
-          <Link to="/login" className="font-medium text-cyan-400 hover:underline">
+          <Link to="/login" className="font-medium text-green hover:underline">
             Sign in
           </Link>
         </p>
-      </motion.div>
-    </div>
+    </AuthFrame>
   );
 }

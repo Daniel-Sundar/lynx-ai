@@ -84,29 +84,29 @@ export function SearchBox() {
 
   return (
     <div ref={box} className="relative min-w-0 max-w-xl flex-1">
-      <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400" aria-hidden />
+      <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted" aria-hidden />
       <input
         type="text" inputMode="search" autoComplete="off" role="combobox" aria-label="Search, or paste a link to check"
         aria-expanded={show} aria-controls="search-results" aria-activedescendant={show && options[active] ? `search-${active}` : undefined}
         value={value} placeholder="Search or paste a link"
         onFocus={() => setOpen(true)} onChange={(e) => { setValue(e.target.value); setOpen(true); }} onKeyDown={onKeyDown}
-        className="h-11 w-full rounded-lg border border-slate-700 bg-[#080B14] pl-9 pr-3 text-sm text-slate-100 placeholder-slate-400 focus:border-cyan-400/70 focus:outline-none focus:ring-2 focus:ring-cyan-400/20"
+        className="h-11 w-full rounded-lg border border-line bg-white pl-9 pr-3 text-sm text-ink placeholder-muted focus:border-green focus:outline-none focus:ring-2 focus:ring-green"
       />
       {show && (
-        <div className="absolute left-0 right-0 top-full z-40 mt-2 overflow-hidden rounded-xl border border-slate-700 bg-[#0D1220] shadow-2xl">
+        <div className="absolute left-0 right-0 top-full z-40 mt-2 overflow-hidden rounded-xl border border-line bg-white">
           <ul id="search-results" role="listbox" aria-label="Search results" className="max-h-[60vh] overflow-y-auto py-1">
             {options.map((o, i) => (
               <li
                 key={o.key} id={`search-${i}`} role="option" aria-selected={i === active}
                 onMouseEnter={() => setActive(i)} onMouseDown={(e) => { e.preventDefault(); go(o); }}
-                className={cn('flex min-h-[52px] cursor-pointer items-center gap-3 px-4 py-2', i === active && 'bg-slate-800')}
+                className={cn('flex min-h-[52px] cursor-pointer items-center gap-3 px-4 py-2', i === active && 'bg-mist')}
               >
-                <o.icon className="h-4 w-4 shrink-0 text-cyan-400" aria-hidden />
-                <span className="min-w-0"><span className="block truncate text-sm text-slate-100">{o.label}</span><span className="block truncate text-xs text-slate-400">{o.note}</span></span>
+                <o.icon className="h-4 w-4 shrink-0 text-green" aria-hidden />
+                <span className="min-w-0"><span className="block truncate text-sm text-ink">{o.label}</span><span className="block truncate text-xs text-muted">{o.note}</span></span>
               </li>
             ))}
           </ul>
-          {options.length === 0 && <p className="px-4 py-4 text-sm text-slate-300">{searching ? 'Searching…' : 'Nothing found. Try a website name or a word from the subject.'}</p>}
+          {options.length === 0 && <p className="px-4 py-4 text-sm text-muted">{searching ? 'Searching…' : 'Nothing found. Try a website name or a word from the subject.'}</p>}
         </div>
       )}
     </div>
