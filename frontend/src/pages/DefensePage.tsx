@@ -183,7 +183,7 @@ export function DefensePage() {
         </p>
       </Card>
 
-      <div className="rounded-lg border border-gold bg-white px-4 py-2.5 text-xs text-ink">
+      <div className="rounded-lg border border-line bg-white px-4 py-2.5 text-xs text-ink">
         This list works inside LYNX AI. To stop people opening these sites on your network, your administrator needs to
         connect it to your DNS filter or firewall.{' '}
         {data?.feed_enabled

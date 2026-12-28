@@ -41,11 +41,11 @@ interface ThreatNodeData extends Record<string, unknown> {
 
 const NODE_COLORS: Record<string, string> = {
   incident: '#B3202A',
-  email: '#E0A92E',
+  email: '#5B625D',
   url: '#0F6B3F',
   domain: '#1F2421',
-  ip: '#5B625D',
-  event: '#A9AFA8',
+  ip: '#A9AFA8',
+  event: '#DDDFDA',
 };
 
 function ThreatIcon({ type }: { type: string }) {
@@ -74,7 +74,7 @@ function CustomThreatNode({ data, selected }: NodeProps<Node<ThreatNodeData>>) {
       }`}
       style={{ borderColor: selected ? '#0F6B3F' : accent }}
     >
-      <Handle type="target" position={Position.Left} className="!bg-gold" />
+      <Handle type="target" position={Position.Left} className="!bg-ink" />
       <div className="flex items-center justify-between gap-1">
         <div className="flex items-center gap-1.5">
           <ThreatIcon type={data.indicatorType} />
@@ -147,7 +147,7 @@ export function ThreatGraphPage() {
             onClick={() => setIncludeSynthetic((v) => !v)}
             className={`inline-flex items-center gap-1.5 rounded-lg border px-3 py-1.5 text-xs font-medium ${
               includeSynthetic
-                ? 'border-gold bg-white text-ink'
+                ? 'border-white bg-white text-ink'
                 : 'border-line bg-white text-muted'
             }`}
           >

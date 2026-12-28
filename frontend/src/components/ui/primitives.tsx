@@ -22,7 +22,7 @@ export function SectionHeader({
   action?: React.ReactNode;
 }) {
   return (
-    <div className="mb-5 flex flex-col gap-3 rounded-xl border-b-[10px] border-gold bg-red p-5 text-white sm:flex-row sm:items-center sm:justify-between">
+    <div className="mb-5 flex flex-col gap-3 rounded-xl bg-red p-5 text-white sm:flex-row sm:items-center sm:justify-between">
       <div>
         <h1 className="text-2xl font-bold tracking-tight">{title}</h1>
         {subtitle && <p className="mt-1 text-sm">{subtitle}</p>}
@@ -46,7 +46,7 @@ export function Button({
   loading?: boolean;
 }) {
   const variants = {
-    primary: 'border border-gold bg-gold font-semibold text-ink hover:border-ink',
+    primary: 'border border-green bg-green font-semibold text-white hover:border-ink',
     secondary: 'border border-green bg-white text-green hover:bg-green hover:text-white',
     ghost: 'border border-transparent bg-transparent text-ink hover:border-line hover:bg-mist',
     danger: 'border border-red bg-red text-white hover:border-ink',
@@ -103,7 +103,7 @@ export function StatusBadge({ status, label }: { status: string; label?: string 
 
 export function SyntheticBadge() {
   return (
-    <Badge className="border-gold bg-white text-ink">
+    <Badge className="border-line bg-white text-ink">
       <FlaskConical className="h-3 w-3" /> Example
     </Badge>
   );
@@ -173,7 +173,7 @@ export function EmptyState({
 }) {
   return (
     <div className="flex flex-col items-center justify-center rounded-xl border border-dashed border-line bg-white px-6 py-12 text-center">
-      <div className="mb-3 rounded-xl bg-gold p-3 text-ink">{icon}</div>
+      <div className="mb-3 rounded-xl bg-green p-3 text-white">{icon}</div>
       <h3 className="text-sm font-semibold text-ink">{title}</h3>
       <p className="mt-1 max-w-md text-xs text-muted">{description}</p>
       {action && <div className="mt-4">{action}</div>}
@@ -200,7 +200,7 @@ export function RiskGauge({ score }: { score: number | null | undefined }) {
         : numeric >= 50
           ? '#E0A92E'
           : numeric >= 25
-            ? '#E0A92E'
+            ? '#5B625D'
             : '#0F6B3F';
   const r = 36;
   const circ = 2 * Math.PI * r;

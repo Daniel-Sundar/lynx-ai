@@ -16,7 +16,7 @@ export function CheckPage() {
     <div className="mx-auto max-w-4xl space-y-4">
       <div className="flex items-center justify-between gap-3">
         <h1 className="text-lg font-semibold text-ink">Your result</h1>
-        <Link to="/" className="inline-flex min-h-[44px] items-center gap-2 rounded-lg border border-gold bg-gold px-4 text-sm font-semibold text-ink hover:border-ink">
+        <Link to="/" className="inline-flex min-h-[44px] items-center gap-2 rounded-lg border border-green bg-green px-4 text-sm font-semibold text-white hover:border-ink">
           <Plus className="h-4 w-4" aria-hidden /> Check something else
         </Link>
       </div>

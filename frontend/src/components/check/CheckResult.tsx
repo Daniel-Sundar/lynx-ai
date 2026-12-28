@@ -128,7 +128,7 @@ export function CheckResult({ result }: { result: AnalysisRecord }) {
           <ol className="mt-3 space-y-3">
             {stepsFor(result).map((s, i) => (
               <li key={s} className="flex gap-3 text-sm leading-relaxed text-ink">
-                <span className="flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-gold text-xs font-bold text-ink">{i + 1}</span> {s}
+                <span className="flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-green text-xs font-bold text-white">{i + 1}</span> {s}
               </li>
             ))}
           </ol>

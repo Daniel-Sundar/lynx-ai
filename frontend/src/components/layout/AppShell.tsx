@@ -42,8 +42,8 @@ export function AppShell() {
     <NavLink
       key={to} to={to} end={to === '/'} onClick={onNavigate}
       className={({ isActive }) => cn(
-        'flex min-h-[44px] items-center gap-3 rounded-lg px-3 text-sm font-medium transition-colors',
-        isActive ? 'bg-gold text-ink' : 'text-white hover:bg-white hover:text-green',
+        'flex min-h-[44px] items-center gap-3 rounded-lg border-l-4 pl-2 pr-3 text-sm font-medium transition-colors',
+        isActive ? 'border-gold bg-white text-green' : 'border-transparent text-white hover:bg-white hover:text-green',
       )}
     >
       <Icon className="h-5 w-5 shrink-0" aria-hidden /> {label}
@@ -70,10 +70,10 @@ export function AppShell() {
 
   return (
     <div className="flex min-h-screen bg-white text-ink">
-      <a href="#main" className="sr-only z-50 rounded-lg bg-gold px-4 py-2 font-semibold text-ink focus:not-sr-only focus:absolute focus:left-4 focus:top-3">Skip to content</a>
+      <a href="#main" className="sr-only z-50 rounded-lg bg-green px-4 py-2 font-semibold text-white focus:not-sr-only focus:absolute focus:left-4 focus:top-3">Skip to content</a>
       {/* Desktop sidebar */}
       <aside className="sticky top-0 hidden h-screen w-60 shrink-0 flex-col bg-green lg:flex">
-        <Link to="/" className="flex h-[80px] items-center bg-gold px-4" aria-label="LYNX AI home"><LynxLogo size={32} showWordmark /></Link>
+        <Link to="/" className="flex h-[72px] items-center border-b border-line bg-white px-4" aria-label="LYNX AI home"><LynxLogo size={32} showWordmark /></Link>
         {renderNav()}
       </aside>
 
@@ -82,12 +82,12 @@ export function AppShell() {
         <div className="fixed inset-0 z-50 flex lg:hidden">
           <div className="fixed inset-0 bg-ink/70" onClick={() => setMobileOpen(false)} />
           <aside className="relative z-10 flex w-64 flex-col bg-green">
-            <div className="flex h-16 items-center justify-between bg-gold px-4">
+            <div className="flex h-16 items-center justify-between border-b border-line bg-white px-4">
               <LynxLogo size={30} showWordmark />
               <button
                 onClick={() => setMobileOpen(false)}
                 aria-label="Close menu"
-                className="flex h-11 w-11 items-center justify-center rounded-lg text-ink hover:bg-white"
+                className="flex h-11 w-11 items-center justify-center rounded-lg text-ink hover:bg-mist"
               >
                 <X className="h-5 w-5" />
               </button>
@@ -99,7 +99,7 @@ export function AppShell() {
 
       {/* Main area */}
       <div className="flex min-w-0 flex-1 flex-col">
-        <header className="sticky top-0 z-30 flex h-[80px] items-center justify-between gap-3 border-b-8 border-gold bg-red px-3 sm:px-6">
+        <header className="sticky top-0 z-30 flex h-[72px] items-center justify-between gap-3 bg-red px-3 sm:px-6">
           <SearchBox />
 
           <div className="flex items-center gap-2">
@@ -140,7 +140,7 @@ export function AppShell() {
                 aria-expanded={profileOpen}
                 className="flex h-11 items-center gap-2 rounded-lg border border-line bg-white px-2.5 text-left transition hover:border-green"
               >
-                <div className="flex h-6 w-6 items-center justify-center rounded-full bg-gold text-xs font-bold text-ink">
+                <div className="flex h-6 w-6 items-center justify-center rounded-full bg-green text-xs font-bold text-white">
                   {(user?.full_name || 'U').charAt(0).toUpperCase()}
                 </div>
                 <div className="hidden leading-tight sm:block">
@@ -181,13 +181,12 @@ export function AppShell() {
             </Suspense>
           </div>
         </main>
-        <footer className="sticky bottom-0 z-20 hidden bg-gold px-6 py-3.5 text-center text-sm font-semibold text-ink lg:block">Detect. Understand. Predict. Defend.</footer>
       </div>
 
       {/* Phone and tablet bar */}
       <nav className="fixed inset-x-0 bottom-0 z-30 flex bg-green pb-[env(safe-area-inset-bottom)] lg:hidden" aria-label="Quick links">
         {MAIN_NAV.filter((i) => ['/', '/history', '/copilot'].includes(i.to)).map(({ to, label, icon: Icon }) => (
-          <NavLink key={to} to={to} end={to === '/'} className={({ isActive }) => cn('flex min-h-[60px] flex-1 flex-col items-center justify-center gap-1 text-xs font-medium', isActive ? 'bg-gold text-ink' : 'text-white')}>
+          <NavLink key={to} to={to} end={to === '/'} className={({ isActive }) => cn('flex min-h-[60px] flex-1 flex-col items-center justify-center gap-1 border-t-4 text-xs font-medium', isActive ? 'border-gold bg-white text-green' : 'border-transparent text-white')}>
             <Icon className="h-5 w-5" aria-hidden /> {label}
           </NavLink>
         ))}

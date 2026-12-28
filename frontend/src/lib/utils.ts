@@ -30,7 +30,7 @@ const GREEN = 'bg-green text-white border-green';
 const PLAIN = 'bg-white text-ink border-line';
 
 export function severityStyles(severity?: string): string {
-  return { critical: RED, high: GOLD, moderate: 'bg-white text-ink border-gold', low: GREEN }[(severity || '').toLowerCase()] ?? PLAIN;
+  return { critical: RED, high: GOLD, moderate: 'bg-white text-ink border-ink', low: GREEN }[(severity || '').toLowerCase()] ?? PLAIN;
 }
 
 export function statusStyles(status?: string): string {
@@ -46,7 +46,7 @@ export function statusStyles(status?: string): string {
     case 'contained':
     case 'investigating':
     case 'reviewing':
-      return GOLD;
+      return 'bg-white text-ink border-ink';
     case 'success':
     case 'resolved':
     case 'loaded':

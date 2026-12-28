@@ -134,7 +134,7 @@ export function IncidentsPage() {
         title="Cases"
         subtitle="Problems that someone needs to look into."
         action={
-          <Button size="sm" onClick={() => setShowCreate(true)}>
+          <Button variant="secondary" size="sm" onClick={() => setShowCreate(true)}>
             <Plus className="h-4 w-4" /> New case
           </Button>
         }

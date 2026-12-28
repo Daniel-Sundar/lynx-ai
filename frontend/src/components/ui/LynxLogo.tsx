@@ -14,7 +14,7 @@ export function LynxLogo({ size = 36, showWordmark = true, className }: LynxLogo
         <path d="M16 14L23.5 24.5L32 20L40.5 24.5L48 14L50.5 32.5L32 51.5L13.5 32.5L16 14Z" className="fill-white" />
         <path d="M21 31L28.5 34.2L22.8 36.2L21 31Z" className="fill-green" />
         <path d="M43 31L35.5 34.2L41.2 36.2L43 31Z" className="fill-green" />
-        <path d="M32 39L35.2 43.2H28.8L32 39Z" className="fill-gold" />
+        <path d="M32 39L35.2 43.2H28.8L32 39Z" className="fill-green" />
       </svg>
       {showWordmark && (
         <div className="leading-tight">

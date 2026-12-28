@@ -6,9 +6,9 @@ import { cn } from '@/lib/utils';
 export const LEVEL_STYLE: Record<Level, { icon: LucideIcon; panel: string; badge: string }> = {
   danger: { icon: OctagonAlert, panel: 'border-red bg-red text-white', badge: 'border-red bg-red text-white' },
   suspicious: { icon: AlertTriangle, panel: 'border-gold bg-gold text-ink', badge: 'border-gold bg-gold text-ink' },
-  careful: { icon: AlertTriangle, panel: 'border-gold bg-white text-ink', badge: 'border-gold bg-white text-ink' },
+  careful: { icon: AlertTriangle, panel: 'border-ink bg-white text-ink', badge: 'border-ink bg-white text-ink' },
   clear: { icon: ShieldCheck, panel: 'border-green bg-green text-white', badge: 'border-green bg-green text-white' },
-  unknown: { icon: CircleHelp, panel: 'border-ink bg-white text-ink', badge: 'border-ink bg-white text-ink' },
+  unknown: { icon: CircleHelp, panel: 'border-line bg-mist text-ink', badge: 'border-line bg-mist text-ink' },
 };
 
 export function VerdictBadge({ level }: { level: Level }) {

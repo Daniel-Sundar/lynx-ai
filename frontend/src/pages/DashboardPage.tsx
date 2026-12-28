@@ -102,7 +102,7 @@ export function DashboardPage() {
               onClick={() => setIncludeSynthetic((v) => !v)}
               className={`inline-flex items-center gap-1.5 rounded-lg border px-3 py-1.5 text-xs font-medium transition ${
                 includeSynthetic
-                  ? 'border-gold bg-white text-ink'
+                  ? 'border-white bg-white text-ink'
                   : 'border-line bg-white text-muted'
               }`}
             >
@@ -110,7 +110,7 @@ export function DashboardPage() {
               {includeSynthetic ? 'Showing examples' : 'Real data only'}
             </button>
             <Link to="/">
-              <Button size="sm">
+              <Button variant="secondary" size="sm">
                 <Radar className="h-3.5 w-3.5" /> New check
               </Button>
             </Link>

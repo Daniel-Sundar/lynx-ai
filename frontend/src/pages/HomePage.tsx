@@ -88,7 +88,7 @@ export function HomePage() {
 
   return (
     <div className="mx-auto max-w-4xl space-y-6">
-      <div className="rounded-2xl border-b-[10px] border-gold bg-red p-6 text-white sm:p-8">
+      <div className="rounded-2xl bg-red p-6 text-white sm:p-8">
         <h1 className="text-3xl font-bold tracking-tight sm:text-4xl">Is it safe? Check before you click.</h1>
         <p className="mt-2 text-base">Paste a link, an email or a text message. We never open it.</p>
       </div>
@@ -98,7 +98,7 @@ export function HomePage() {
         onDragOver={(e) => { e.preventDefault(); setDragging(true); }}
         onDragLeave={() => setDragging(false)}
         onDrop={(e) => { e.preventDefault(); setDragging(false); choose(e.dataTransfer.files[0]); }}
-        className={cn('rounded-2xl border-2 bg-white p-3 transition focus-within:border-green', dragging ? 'border-gold' : 'border-green')}
+        className={cn('rounded-2xl border-2 bg-white p-3 transition focus-within:border-green', dragging ? 'border-red' : 'border-green')}
       >
         {file ? (
           <div className="flex min-h-[132px] items-center justify-between gap-3 px-3">
@@ -129,7 +129,7 @@ export function HomePage() {
       {check.error && <ErrorBanner message={(check.error as Error).message} />}
 
       {waiting > 0 && (
-        <Link to="/defense" className="flex min-h-[56px] items-center gap-3 rounded-xl border border-gold bg-gold px-4 py-3 text-sm font-semibold text-ink hover:border-ink">
+        <Link to="/defense" className="flex min-h-[56px] items-center gap-3 rounded-xl border border-ink bg-white px-4 py-3 text-sm font-semibold text-ink hover:bg-mist">
           <ShieldAlert className="h-5 w-5 shrink-0" aria-hidden />
           <span className="flex-1">{waiting === 1 ? '1 block needs your decision' : `${waiting} blocks need your decision`}</span>
           <ArrowRight className="h-4 w-4" aria-hidden />

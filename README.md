@@ -28,7 +28,7 @@ LYNX AI works like a security analyst for individuals, schools, startups and sma
 
 ## Colours
 
-White about 60%, red 15%, green 15%, gold 10%, each as one flat tone. They are defined once in `frontend/tailwind.config.js`, and colours outside that list do not exist in the build. Red marks danger, green marks safe, gold marks the main button and the current page. Every result also has its own icon and words, so nobody has to rely on colour.
+Mostly white, then red and green, each as one flat tone. Gold is used for two things only: "suspicious" (or high urgency) labels, and the thin marker on the current page. They are defined once in `frontend/tailwind.config.js`, and colours outside that list do not exist in the build. Red marks danger, green marks safe and the main buttons. Every result also has its own icon and words, so nobody has to rely on colour.
 
 ---
 

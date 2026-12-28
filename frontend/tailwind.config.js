@@ -1,5 +1,5 @@
 /** @type {import('tailwindcss').Config} */
-// One flat tone per colour. White 60%, red 15%, green 15%, gold 10%; ink, muted, line and mist only carry text and edges.
+// One flat tone per colour. Mostly white, then red and green. Gold is only for "suspicious" and the current-page marker; ink, muted, line and mist only carry text and edges.
 // Only these names exist, so a colour from outside the palette cannot slip in.
 export default {
   content: ['./index.html', './src/**/*.{ts,tsx}'],

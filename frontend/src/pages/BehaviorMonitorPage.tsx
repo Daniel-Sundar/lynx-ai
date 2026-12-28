@@ -130,7 +130,7 @@ export function BehaviorMonitorPage() {
         }
       />
 
-      <div className="rounded-lg border border-gold bg-white px-4 py-2.5 text-xs text-ink">
+      <div className="rounded-lg border border-line bg-white px-4 py-2.5 text-xs text-ink">
         <Info className="mr-1.5 inline h-3.5 w-3.5 text-ink" />
         <strong>Unusual does not always mean an attack.</strong> Only authorized logs should be submitted.
       </div>
@@ -314,7 +314,7 @@ export function BehaviorMonitorPage() {
                   {a.unusual_features.map((f) => (
                     <span
                       key={f.feature}
-                      className="rounded-md border border-gold bg-white px-2 py-1 font-mono text-xs text-ink"
+                      className="rounded-md border border-line bg-white px-2 py-1 font-mono text-xs text-ink"
                     >
                       {f.feature}: {f.value} (avg {f.baseline_mean}, z={f.z_score > 0 ? '+' : ''}
                       {f.z_score})
